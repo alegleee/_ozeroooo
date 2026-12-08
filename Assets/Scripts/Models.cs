@@ -102,6 +102,7 @@ namespace Ozero
             g.name = name; g.SetActive(true);
             Prep(g, name);
             ApplyShovelMats(g, name);
+            FixDogHouseRoof(g, name);
             g.transform.localPosition = Vector3.zero;
             Bounds b = MeasureIn(pivot, g);
             if (byLength)
@@ -114,6 +115,57 @@ namespace Ozero
             pivot.localScale = Vector3.one * (size / b.size.y);
             g.transform.localPosition = new Vector3(-b.center.x, centerY ? -b.center.y : -b.min.y, -b.center.z);
             return pivot;
+        }
+
+        // У dog_house скаты крыши в исходном OBJ перевёрнуты по вертикали:
+        // конёк находится ниже краёв. Переворачиваем только подмеш roof2,
+        // не затрагивая стены, вход и остальные материалы.
+        static void FixDogHouseRoof(GameObject g, string key)
+        {
+            if (key != "dog_house") return;
+            foreach (var mf in g.GetComponentsInChildren<MeshFilter>(true))
+            {
+                var source = mf.sharedMesh;
+                if (source == null || source.subMeshCount < 2) continue;
+                var mats = mf.GetComponent<Renderer>() != null ? mf.GetComponent<Renderer>().sharedMaterials : null;
+                if (mats == null) continue;
+                var mesh = Object.Instantiate(source);
+                mesh.name = source.name + "_roof_fixed";
+                bool changed = false;
+                for (int sub = 0; sub < mesh.subMeshCount && sub < mats.Length; sub++)
+                {
+                    var mat = mats[sub];
+                    if (mat == null || mat.name.IndexOf("roof2", System.StringComparison.OrdinalIgnoreCase) < 0) continue;
+                    int[] tris = mesh.GetTriangles(sub);
+                    if (tris.Length < 3) continue;
+                    var used = new HashSet<int>(tris);
+                    for (int other = 0; other < mesh.subMeshCount; other++)
+                    {
+                        if (other == sub) continue;
+                        foreach (int idx in mesh.GetTriangles(other)) used.Remove(idx);
+                    }
+                    if (used.Count < 3) continue;
+                    var vertices = mesh.vertices;
+                    float minY = float.MaxValue, maxY = float.MinValue;
+                    foreach (int idx in used) { minY = Mathf.Min(minY, vertices[idx].y); maxY = Mathf.Max(maxY, vertices[idx].y); }
+                    float sumY = minY + maxY;
+                    foreach (int idx in used) vertices[idx].y = sumY - vertices[idx].y;
+                    mesh.vertices = vertices;
+                    for (int i = 0; i + 2 < tris.Length; i += 3)
+                    {
+                        int tmp = tris[i + 1]; tris[i + 1] = tris[i + 2]; tris[i + 2] = tmp;
+                    }
+                    mesh.SetTriangles(tris, sub, false);
+                    changed = true;
+                }
+                if (changed)
+                {
+                    mesh.RecalculateNormals();
+                    mesh.RecalculateBounds();
+                    mf.sharedMesh = mesh;
+                }
+                else Object.Destroy(mesh);
+            }
         }
 
         static Bounds MeasureIn(Transform space, GameObject g)
@@ -368,6 +420,14 @@ namespace Ozero
                     ms[i] = n; ch = true;
                 }
                 if (ch) r.sharedMaterials = ms;
+            }
+            // OBJ-модели домиков содержат плоскости с непоследовательным winding.
+            // Делаем их двусторонними, чтобы стенки не исчезали при смене угла камеры.
+            if (key == "dog_house" || key == "cat_bed" || key == "hamster_wheel" || key == "snowleopard_den")
+            {
+                foreach (var r in g.GetComponentsInChildren<Renderer>(true))
+                    foreach (var m in r.sharedMaterials)
+                        if (m != null && m.HasProperty("_Cull")) m.SetFloat("_Cull", 0f);
             }
         }
     }
