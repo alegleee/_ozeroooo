@@ -1,0 +1,16 @@
+# Material library for 04_Cat_Bed
+newmtl 04_Cat_Bed_Rim
+Kd 0.720 0.520 0.740
+Ks 0.05 0.05 0.05
+Ns 10.0
+
+newmtl 04_Cat_Bed_Pad
+Kd 0.820 0.760 0.880
+Ks 0.05 0.05 0.05
+Ns 10.0
+
+newmtl 04_Cat_Bed_Toy
+Kd 0.260 0.620 0.900
+Ks 0.05 0.05 0.05
+Ns 10.0
+

@@ -1,0 +1,26 @@
+# Material library for 03_Hamster_Wheel
+newmtl 03_Hamster_Wheel_Stand
+Kd 0.560 0.360 0.180
+Ks 0.05 0.05 0.05
+Ns 10.0
+
+newmtl 03_Hamster_Wheel_Axle
+Kd 0.320 0.350 0.400
+Ks 0.05 0.05 0.05
+Ns 10.0
+
+newmtl 03_Hamster_Wheel_WheelRim
+Kd 0.550 0.740 0.940
+Ks 0.05 0.05 0.05
+Ns 10.0
+
+newmtl 03_Hamster_Wheel_WheelSpoke
+Kd 0.380 0.600 0.850
+Ks 0.05 0.05 0.05
+Ns 10.0
+
+newmtl 03_Hamster_Wheel_WheelTread
+Kd 0.880 0.930 0.980
+Ks 0.05 0.05 0.05
+Ns 10.0
+

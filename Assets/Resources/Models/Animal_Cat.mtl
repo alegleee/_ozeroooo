@@ -1,0 +1,16 @@
+# Material library for Animal_Cat
+newmtl Animal_Cat_Body
+Kd 0.840 0.520 0.220
+Ks 0.05 0.05 0.05
+Ns 10.0
+
+newmtl Animal_Cat_Eye
+Kd 0.080 0.080 0.080
+Ks 0.05 0.05 0.05
+Ns 10.0
+
+newmtl Animal_Cat_Accent
+Kd 0.920 0.580 0.550
+Ks 0.05 0.05 0.05
+Ns 10.0
+

@@ -1,0 +1,16 @@
+# Material library for Animal_Dog
+newmtl Animal_Dog_Body
+Kd 0.560 0.340 0.180
+Ks 0.05 0.05 0.05
+Ns 10.0
+
+newmtl Animal_Dog_Accent
+Kd 0.360 0.210 0.110
+Ks 0.05 0.05 0.05
+Ns 10.0
+
+newmtl Animal_Dog_Eye
+Kd 0.080 0.080 0.080
+Ks 0.05 0.05 0.05
+Ns 10.0
+

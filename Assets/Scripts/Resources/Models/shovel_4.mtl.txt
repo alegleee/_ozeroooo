@@ -1,0 +1,21 @@
+# Material library for 05_Reinforced_Shovel
+newmtl 05_Reinforced_Shovel_Handle
+Kd 0.220 0.240 0.260
+Ks 0.05 0.05 0.05
+Ns 10.0
+
+newmtl 05_Reinforced_Shovel_Shaft
+Kd 0.300 0.320 0.350
+Ks 0.05 0.05 0.05
+Ns 10.0
+
+newmtl 05_Reinforced_Shovel_Blade
+Kd 0.480 0.510 0.550
+Ks 0.05 0.05 0.05
+Ns 10.0
+
+newmtl 05_Reinforced_Shovel_Accent
+Kd 0.850 0.450 0.120
+Ks 0.05 0.05 0.05
+Ns 10.0
+

@@ -1,0 +1,21 @@
+# Material library for 08_Carbon_Shovel
+newmtl 08_Carbon_Shovel_Handle
+Kd 0.140 0.150 0.170
+Ks 0.05 0.05 0.05
+Ns 10.0
+
+newmtl 08_Carbon_Shovel_Shaft
+Kd 0.160 0.170 0.190
+Ks 0.05 0.05 0.05
+Ns 10.0
+
+newmtl 08_Carbon_Shovel_Blade
+Kd 0.220 0.240 0.270
+Ks 0.05 0.05 0.05
+Ns 10.0
+
+newmtl 08_Carbon_Shovel_Accent
+Kd 0.820 0.180 0.180
+Ks 0.05 0.05 0.05
+Ns 10.0
+

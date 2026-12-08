@@ -1,0 +1,31 @@
+# Material library for 08_BucketWheel_Complex
+newmtl 08_BucketWheel_Complex_Body
+Kd 0.840 0.680 0.180
+Ks 0.05 0.05 0.05
+Ns 10.0
+
+newmtl 08_BucketWheel_Complex_Accent
+Kd 0.280 0.310 0.360
+Ks 0.05 0.05 0.05
+Ns 10.0
+
+newmtl 08_BucketWheel_Complex_Wheel
+Kd 0.300 0.340 0.380
+Ks 0.05 0.05 0.05
+Ns 10.0
+
+newmtl 08_BucketWheel_Complex_Bucket
+Kd 0.880 0.420 0.120
+Ks 0.05 0.05 0.05
+Ns 10.0
+
+newmtl 08_BucketWheel_Complex_Glass
+Kd 0.360 0.580 0.780
+Ks 0.05 0.05 0.05
+Ns 10.0
+
+newmtl 08_BucketWheel_Complex_Tracks
+Kd 0.160 0.180 0.200
+Ks 0.05 0.05 0.05
+Ns 10.0
+

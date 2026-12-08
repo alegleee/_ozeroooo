@@ -1,0 +1,16 @@
+# Material library for Animal_SnowLeopard
+newmtl Animal_SnowLeopard_Body
+Kd 0.920 0.940 0.960
+Ks 0.05 0.05 0.05
+Ns 10.0
+
+newmtl Animal_SnowLeopard_Spots
+Kd 0.260 0.280 0.320
+Ks 0.05 0.05 0.05
+Ns 10.0
+
+newmtl Animal_SnowLeopard_Eye
+Kd 0.100 0.100 0.120
+Ks 0.05 0.05 0.05
+Ns 10.0
+

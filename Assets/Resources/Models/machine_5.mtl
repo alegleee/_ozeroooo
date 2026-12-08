@@ -1,0 +1,31 @@
+# Material library for 06_Dragline
+newmtl 06_Dragline_Body
+Kd 0.740 0.680 0.240
+Ks 0.05 0.05 0.05
+Ns 10.0
+
+newmtl 06_Dragline_Accent
+Kd 0.280 0.310 0.360
+Ks 0.05 0.05 0.05
+Ns 10.0
+
+newmtl 06_Dragline_Cable
+Kd 0.120 0.130 0.150
+Ks 0.05 0.05 0.05
+Ns 10.0
+
+newmtl 06_Dragline_Bucket
+Kd 0.240 0.260 0.300
+Ks 0.05 0.05 0.05
+Ns 10.0
+
+newmtl 06_Dragline_Glass
+Kd 0.360 0.580 0.780
+Ks 0.05 0.05 0.05
+Ns 10.0
+
+newmtl 06_Dragline_Tracks
+Kd 0.160 0.180 0.200
+Ks 0.05 0.05 0.05
+Ns 10.0
+

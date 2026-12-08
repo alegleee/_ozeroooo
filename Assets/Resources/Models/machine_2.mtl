@@ -1,0 +1,26 @@
+# Material library for 03_Tracked_Excavator
+newmtl 03_Tracked_Excavator_Body
+Kd 0.840 0.520 0.160
+Ks 0.05 0.05 0.05
+Ns 10.0
+
+newmtl 03_Tracked_Excavator_Accent
+Kd 0.240 0.260 0.300
+Ks 0.05 0.05 0.05
+Ns 10.0
+
+newmtl 03_Tracked_Excavator_Glass
+Kd 0.360 0.580 0.780
+Ks 0.05 0.05 0.05
+Ns 10.0
+
+newmtl 03_Tracked_Excavator_Tracks
+Kd 0.160 0.180 0.200
+Ks 0.05 0.05 0.05
+Ns 10.0
+
+newmtl 03_Tracked_Excavator_Bucket
+Kd 0.280 0.300 0.340
+Ks 0.05 0.05 0.05
+Ns 10.0
+

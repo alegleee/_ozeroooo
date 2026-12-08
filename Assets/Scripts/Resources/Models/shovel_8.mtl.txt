@@ -1,0 +1,26 @@
+# Material library for 09_Diamond_Shovel
+newmtl 09_Diamond_Shovel_Handle
+Kd 0.380 0.220 0.120
+Ks 0.05 0.05 0.05
+Ns 10.0
+
+newmtl 09_Diamond_Shovel_Shaft
+Kd 0.480 0.300 0.160
+Ks 0.05 0.05 0.05
+Ns 10.0
+
+newmtl 09_Diamond_Shovel_Blade
+Kd 0.280 0.880 0.920
+Ks 0.05 0.05 0.05
+Ns 10.0
+
+newmtl 09_Diamond_Shovel_Accent
+Kd 0.180 0.680 0.750
+Ks 0.05 0.05 0.05
+Ns 10.0
+
+newmtl 09_Diamond_Shovel_Glow
+Kd 0.650 0.980 1.000
+Ks 0.05 0.05 0.05
+Ns 10.0
+
