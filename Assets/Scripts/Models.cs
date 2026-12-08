@@ -102,7 +102,7 @@ namespace Ozero
             g.name = name; g.SetActive(true);
             Prep(g, name);
             ApplyShovelMats(g, name);
-            FixDogHouseRoof(g, name);
+            FixDogHouseGeometry(g, name);
             g.transform.localPosition = Vector3.zero;
             Bounds b = MeasureIn(pivot, g);
             if (byLength)
@@ -117,55 +117,159 @@ namespace Ozero
             return pivot;
         }
 
-        // У dog_house скаты крыши в исходном OBJ перевёрнуты по вертикали:
-        // конёк находится ниже краёв. Переворачиваем только подмеш roof2,
-        // не затрагивая стены, вход и остальные материалы.
-        static void FixDogHouseRoof(GameObject g, string key)
+        // Rebuild dog-house roof and base at runtime. The source OBJ contains
+        // crossed diagonal roof beams and overlapping base/porch slabs; merely
+        // mirroring those vertices cannot produce a proper gable roof.
+        static void FixDogHouseGeometry(GameObject g, string key)
         {
             if (key != "dog_house") return;
+
+            Material roofMat = null;
+            Material ridgeMat = null;
+            Material baseMat = null;
+
             foreach (var mf in g.GetComponentsInChildren<MeshFilter>(true))
             {
                 var source = mf.sharedMesh;
-                if (source == null || source.subMeshCount < 2) continue;
-                var mats = mf.GetComponent<Renderer>() != null ? mf.GetComponent<Renderer>().sharedMaterials : null;
-                if (mats == null) continue;
+                var renderer = mf.GetComponent<Renderer>();
+                if (source == null || renderer == null) continue;
+
+                var mats = renderer.sharedMaterials;
                 var mesh = Object.Instantiate(source);
-                mesh.name = source.name + "_roof_fixed";
+                mesh.name = source.name + "_doghouse_clean";
                 bool changed = false;
+
                 for (int sub = 0; sub < mesh.subMeshCount && sub < mats.Length; sub++)
                 {
                     var mat = mats[sub];
-                    if (mat == null || mat.name.IndexOf("roof2", System.StringComparison.OrdinalIgnoreCase) < 0) continue;
-                    int[] tris = mesh.GetTriangles(sub);
-                    if (tris.Length < 3) continue;
-                    var used = new HashSet<int>(tris);
-                    for (int other = 0; other < mesh.subMeshCount; other++)
+                    string matName = mat != null ? mat.name.Replace(" (Instance)", "").ToLowerInvariant() : "";
+                    if (matName.Contains("roof2"))
                     {
-                        if (other == sub) continue;
-                        foreach (int idx in mesh.GetTriangles(other)) used.Remove(idx);
+                        if (roofMat == null) roofMat = mat;
+                        mesh.SetTriangles(new int[0], sub, false);
+                        changed = true;
                     }
-                    if (used.Count < 3) continue;
-                    var vertices = mesh.vertices;
-                    float minY = float.MaxValue, maxY = float.MinValue;
-                    foreach (int idx in used) { minY = Mathf.Min(minY, vertices[idx].y); maxY = Mathf.Max(maxY, vertices[idx].y); }
-                    float sumY = minY + maxY;
-                    foreach (int idx in used) vertices[idx].y = sumY - vertices[idx].y;
-                    mesh.vertices = vertices;
-                    for (int i = 0; i + 2 < tris.Length; i += 3)
+                    else if (matName == "roof")
                     {
-                        int tmp = tris[i + 1]; tris[i + 1] = tris[i + 2]; tris[i + 2] = tmp;
+                        if (ridgeMat == null) ridgeMat = mat;
+                        mesh.SetTriangles(new int[0], sub, false);
+                        changed = true;
                     }
-                    mesh.SetTriangles(tris, sub, false);
-                    changed = true;
+                    else if (matName == "wood")
+                    {
+                        if (baseMat == null) baseMat = mat;
+                        mesh.SetTriangles(new int[0], sub, false);
+                        changed = true;
+                    }
+                    else if (matName == "cream")
+                    {
+                        // The original cream porch intersects the wooden base slab.
+                        mesh.SetTriangles(new int[0], sub, false);
+                        changed = true;
+                    }
                 }
+
                 if (changed)
                 {
-                    mesh.RecalculateNormals();
                     mesh.RecalculateBounds();
                     mf.sharedMesh = mesh;
                 }
                 else Object.Destroy(mesh);
             }
+
+            if (roofMat == null || baseMat == null) return;
+
+            // One continuous base platform: no coplanar/intersecting porch slabs.
+            AddDogHouseBox(g.transform, "DogHouse_Base_Clean",
+                new Vector3(-0.78f, -0.03f, -0.65f),
+                new Vector3( 0.78f,  0.065f, 0.95f), baseMat);
+
+            // Two solid pitched roof panels. Ridge runs along the front/back axis (+/- Z).
+            AddDogHouseRoofPanel(g.transform, "DogHouse_Roof_Left", true, roofMat);
+            AddDogHouseRoofPanel(g.transform, "DogHouse_Roof_Right", false, roofMat);
+
+            // Ridge cap hides the join between the two roof slopes.
+            if (ridgeMat == null) ridgeMat = roofMat;
+            AddDogHouseBox(g.transform, "DogHouse_Ridge",
+                new Vector3(-0.10f, 1.65f, -0.77f),
+                new Vector3( 0.10f, 1.79f,  0.77f), ridgeMat);
+        }
+
+        static void AddDogHouseBox(Transform parent, string objectName, Vector3 min, Vector3 max, Material material)
+        {
+            var go = new GameObject(objectName);
+            go.transform.SetParent(parent, false);
+            var mesh = new Mesh();
+            mesh.name = objectName + "_Mesh";
+            mesh.vertices = new Vector3[]
+            {
+                new Vector3(min.x,min.y,min.z), new Vector3(max.x,min.y,min.z),
+                new Vector3(max.x,max.y,min.z), new Vector3(min.x,max.y,min.z),
+                new Vector3(min.x,min.y,max.z), new Vector3(max.x,min.y,max.z),
+                new Vector3(max.x,max.y,max.z), new Vector3(min.x,max.y,max.z)
+            };
+            mesh.triangles = new int[]
+            {
+                0,2,1, 0,3,2, 4,5,6, 4,6,7,
+                0,1,5, 0,5,4, 1,2,6, 1,6,5,
+                2,3,7, 2,7,6, 3,0,4, 3,4,7
+            };
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            go.AddComponent<MeshRenderer>().sharedMaterial = material;
+        }
+
+        static void AddDogHouseRoofPanel(Transform parent, string objectName, bool left, Material material)
+        {
+            float eaveX = left ? -0.96f : 0.96f;
+            float eaveY = 1.07f;
+            float ridgeY = 1.70f;
+            float ridgeX = 0f;
+            float z0 = -0.77f, z1 = 0.77f;
+            float thickness = 0.075f;
+
+            Vector3 a, b, c, d;
+            if (left)
+            {
+                a = new Vector3(eaveX, eaveY, z0);
+                b = new Vector3(ridgeX, ridgeY, z0);
+                c = new Vector3(ridgeX, ridgeY, z1);
+                d = new Vector3(eaveX, eaveY, z1);
+            }
+            else
+            {
+                a = new Vector3(ridgeX, ridgeY, z0);
+                b = new Vector3(eaveX, eaveY, z0);
+                c = new Vector3(eaveX, eaveY, z1);
+                d = new Vector3(ridgeX, ridgeY, z1);
+            }
+
+            var go = new GameObject(objectName);
+            go.transform.SetParent(parent, false);
+            var mesh = new Mesh();
+            mesh.name = objectName + "_Mesh";
+            mesh.vertices = new Vector3[]
+            {
+                a,b,c,d,
+                a - Vector3.up * thickness,
+                b - Vector3.up * thickness,
+                c - Vector3.up * thickness,
+                d - Vector3.up * thickness
+            };
+            mesh.triangles = new int[]
+            {
+                0,1,2, 0,2,3,
+                4,6,5, 4,7,6,
+                0,4,5, 0,5,1,
+                1,5,6, 1,6,2,
+                2,6,7, 2,7,3,
+                3,7,4, 3,4,0
+            };
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            go.AddComponent<MeshRenderer>().sharedMaterial = material;
         }
 
         static Bounds MeasureIn(Transform space, GameObject g)
