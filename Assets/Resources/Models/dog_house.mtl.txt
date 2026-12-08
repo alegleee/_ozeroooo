@@ -1,0 +1,17 @@
+newmtl Default
+Kd 0.8 0.8 0.8
+Ka 0.2 0.2 0.2
+newmtl wood
+Kd 0.5500 0.2900 0.1200
+newmtl wood2
+Kd 0.6800 0.4000 0.1900
+newmtl roof
+Kd 0.4300 0.2300 0.1300
+newmtl roof2
+Kd 0.5600 0.3200 0.1600
+newmtl dark
+Kd 0.1600 0.0800 0.0400
+newmtl cream
+Kd 0.8800 0.6800 0.4000
+newmtl white
+Kd 0.9500 0.9500 0.9000
