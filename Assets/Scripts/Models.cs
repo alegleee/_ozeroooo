@@ -280,7 +280,10 @@ namespace Ozero
         // Цвета из .mtl: Unity не загружает .mtl из Resources, поэтому файл надо переименовать в имя.mtl.txt
         static Dictionary<string, Color> Mtl(string key)
         {
+            // Unity imports .mtl as a model-material file, not a TextAsset.
+            // Keep the readable palette beside the model as .mtl.txt.
             var ta = Resources.Load<TextAsset>("Models/" + key + ".mtl");
+            if (ta == null) ta = Resources.Load<TextAsset>("Models/" + key + ".mtl.txt");
             if (ta == null) return null;
             var d = new Dictionary<string, Color>();
             string cur = null;
@@ -365,6 +368,14 @@ namespace Ozero
                     ms[i] = n; ch = true;
                 }
                 if (ch) r.sharedMaterials = ms;
+            }
+            // OBJ-модели домиков содержат плоскости с непоследовательным winding.
+            // Делаем их двусторонними, чтобы стенки не исчезали при смене угла камеры.
+            if (key == "dog_house" || key == "cat_bed" || key == "hamster_wheel" || key == "snowleopard_den")
+            {
+                foreach (var r in g.GetComponentsInChildren<Renderer>(true))
+                    foreach (var m in r.sharedMaterials)
+                        if (m != null && m.HasProperty("_Cull")) m.SetFloat("_Cull", 0f);
             }
         }
     }
