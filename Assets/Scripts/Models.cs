@@ -280,7 +280,10 @@ namespace Ozero
         // Цвета из .mtl: Unity не загружает .mtl из Resources, поэтому файл надо переименовать в имя.mtl.txt
         static Dictionary<string, Color> Mtl(string key)
         {
+            // Unity imports .mtl as a model-material file, not a TextAsset.
+            // Keep the readable palette beside the model as .mtl.txt.
             var ta = Resources.Load<TextAsset>("Models/" + key + ".mtl");
+            if (ta == null) ta = Resources.Load<TextAsset>("Models/" + key + ".mtl.txt");
             if (ta == null) return null;
             var d = new Dictionary<string, Color>();
             string cur = null;
