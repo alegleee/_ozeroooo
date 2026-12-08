@@ -10,7 +10,7 @@ Kd 0.4300 0.2300 0.1300
 newmtl roof2
 Kd 0.5600 0.3200 0.1600
 newmtl dark
-Kd 0.1600 0.0800 0.0400
+Kd 0.0900 0.0550 0.0350
 newmtl cream
 Kd 0.8800 0.6800 0.4000
 newmtl white
