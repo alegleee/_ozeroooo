@@ -186,7 +186,7 @@ namespace Ozero
             // оставляем старый процедурный вариант как безопасный fallback.
             var dog = new GameObject("House_dog"); dog.transform.SetParent(transform, false);
             dog.transform.position = new Vector3(-13.5f, 0, -34.5f);
-            if (Models.TryFit("dog_house", dog.transform, 1.95f) == null)
+            if (Models.TryFit("dog_house", dog.transform, 2.60f) == null)
             {
                 Part(dog.transform, cube, Mat(0xb5651d), new Vector3(0, .55f, 0), new Vector3(1.8f, 1.1f, 1.8f), Vector3.zero);
                 Part(dog.transform, ConeMesh(4), Mat(0x8a3b2e), new Vector3(0, 1.55f, 0), new Vector3(1.5f, .9f, 1.5f), new Vector3(0, 45f, 0));
@@ -197,7 +197,7 @@ namespace Ozero
 
             var cat = new GameObject("House_cat"); cat.transform.SetParent(transform, false);
             cat.transform.position = new Vector3(5.3f, 0, -38.3f);
-            if (Models.TryFit("cat_bed", cat.transform, .62f) == null)
+            if (Models.TryFit("cat_bed", cat.transform, .82f) == null)
             {
                 Part(cat.transform, cylM, Mat(0xe8a0b4), new Vector3(0, .15f, 0), new Vector3(1.3f, .15f, 1.3f), Vector3.zero);
                 Part(cat.transform, cylM, Mat(0xf6d1dc), new Vector3(0, .3f, 0), new Vector3(.92f, .04f, .92f), Vector3.zero);
@@ -207,7 +207,7 @@ namespace Ozero
 
             var ham = new GameObject("House_ham"); ham.transform.SetParent(transform, false);
             ham.transform.position = new Vector3(5f, 0, -32.3f);
-            var hamModel = Models.TryFit("hamster_wheel", ham.transform, 1.30f);
+            var hamModel = Models.TryFit("hamster_wheel", ham.transform, 1.70f);
             if (hamModel != null)
             {
                 wheel = hamModel;
@@ -233,7 +233,7 @@ namespace Ozero
 
             var bar = new GameObject("House_bar"); bar.transform.SetParent(transform, false);
             bar.transform.position = new Vector3(-18.5f, 0, -34.5f);
-            if (Models.TryFit("snowleopard_den", bar.transform, 1.75f) == null)
+            if (Models.TryFit("snowleopard_den", bar.transform, 2.20f) == null)
             {
                 var rnd = new System.Random(11);
                 for (int i = 0; i < 9; i++)
