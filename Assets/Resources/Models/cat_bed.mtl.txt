@@ -1,0 +1,8 @@
+newmtl Default
+Kd 0.8 0.8 0.8
+newmtl purple
+Kd 0.6300 0.4800 0.7800
+newmtl purple2
+Kd 0.7400 0.5900 0.8800
+newmtl blue
+Kd 0.1500 0.5500 0.8300
