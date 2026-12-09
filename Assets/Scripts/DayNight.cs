@@ -3,7 +3,6 @@ using UnityEngine.Rendering;
 
 namespace Ozero
 {
-    // Течение времени, голод и жажда, сон, солнце и освещение + сезоны
     public class DayNight : MonoBehaviour
     {
         public Light sun;
@@ -69,15 +68,14 @@ namespace Ozero
             if (St.wx == 1) sun.intensity *= .55f; else if (St.wx == 2) sun.intensity *= .8f;
             if (Weather.FlashT > 0f) { sun.intensity += 2.5f; RenderSettings.ambientLight += new Color(.5f, .5f, .6f); }
 
-            // сезоны: каждые 7 игровых дней
             int season = ((St.day - 1) / 7) % 4;
             Color seasonMul;
             switch (season)
             {
-                case 0: seasonMul = new Color(1.00f, 1.02f, 0.98f); break; // весна
-                case 1: seasonMul = new Color(1.05f, 1.04f, 0.92f); break; // лето
-                case 2: seasonMul = new Color(1.08f, 0.88f, 0.70f); break; // осень
-                default: seasonMul = new Color(0.88f, 0.94f, 1.08f); break; // зима
+                case 0: seasonMul = new Color(1.00f, 1.02f, 0.98f); break;
+                case 1: seasonMul = new Color(1.05f, 1.04f, 0.92f); break;
+                case 2: seasonMul = new Color(1.08f, 0.88f, 0.70f); break;
+                default: seasonMul = new Color(0.88f, 0.94f, 1.08f); break;
             }
             sun.color = new Color(sun.color.r * seasonMul.r, sun.color.g * seasonMul.g, sun.color.b * seasonMul.b);
             var amb = RenderSettings.ambientLight;

@@ -3,7 +3,6 @@ using UnityEngine;
 
 namespace Ozero
 {
-    // Подгоняет размер текста и прячет надпись, когда она за стеной/землёй или с обратной стороны.
     public class SignFit : MonoBehaviour
     {
         public float w, h;
