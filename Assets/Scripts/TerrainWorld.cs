@@ -69,9 +69,9 @@ namespace Ozero
             float d = -hs[k], r, g, b;
             float h2 = Mathf.Abs((Mathf.Sin(k * 12.9898f) * 43758.5453f) % 1f);
             Color grass = new Color(.46f + .08f * h2, .70f + .08f * h2, .42f + .06f * h2, 1f);
-            Color dirt = new Color(.74f, .55f, .41f, 1f);
+            Color dirt = new Color(.68f, .52f, .38f, 1f);
             // Переход на кромке ямы не должен выглядеть как отдельная полоса текстуры.
-            float dirtBlend = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.02f, .62f, d));
+            float dirtBlend = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.0f, 1.35f, d));  // wider soft edge grass→dirt
             col[k] = Color.Lerp(grass, dirt, dirtBlend);
         }
 
