@@ -2,7 +2,6 @@ using UnityEngine;
 
 namespace Ozero
 {
-    // Запускается сам при нажатии Play, ничего вручную в сцене расставлять не нужно
     public static class Bootstrap
     {
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -13,7 +12,6 @@ namespace Ozero
             St.Reset();
             Quests.Reset();
 
-            // камера
             var cam = Camera.main;
             if (cam == null)
             {
@@ -24,7 +22,6 @@ namespace Ozero
             }
             cam.nearClipPlane = .1f; cam.farClipPlane = 1500f; cam.fieldOfView = Settings.Fov;
 
-            // свет (солнце управляется днём и ночью)
             var light = Object.FindFirstObjectByType<Light>();
             if (light == null)
             {
@@ -36,7 +33,6 @@ namespace Ozero
             var dn = new GameObject("DayNight").AddComponent<DayNight>();
             dn.sun = light;
 
-            // земля с ямой
             var shader = Resources.Load<Shader>("OzeroTerrain");
             if (shader == null) shader = Shader.Find("Ozero/Terrain");
             var mat = new Material(shader);
@@ -69,21 +65,21 @@ namespace Ozero
             SaveSys.Load();
             Quests.Refill();
 
-            // трава вокруг карты (кольцом, чтобы не закрыть яму)
             var lit = Shader.Find("Universal Render Pipeline/Lit");
-            var green = new Color(.85f, .95f, .78f);  // почти белый tint — цвет даёт текстура
+            var green = new Color(.78f, .82f, .68f);
             Box("GrassN", new Vector3(0, -.05f, Cfg.OF + 190f), new Vector3(1000, .1f, 380), green, lit, gtex);
             Box("GrassS", new Vector3(0, -.05f, -Cfg.OF - 190f), new Vector3(1000, .1f, 380), green, lit, gtex);
             Box("GrassE", new Vector3(Cfg.OF + 190f, -.05f, 0), new Vector3(380, .1f, 2f * Cfg.OF), green, lit, gtex);
             Box("GrassW", new Vector3(-Cfg.OF - 190f, -.05f, 0), new Vector3(380, .1f, 2f * Cfg.OF), green, lit, gtex);
 
-            // постройки, деревья, горы, ограда, арка и коллизии
             var wg = new GameObject("World");
             var wd = wg.AddComponent<World>();
             World.TW = world;
             wd.Build();
 
-            // игрок и сервисы
+            var grass = new GameObject("GrassField").AddComponent<GrassField>();
+            grass.Init(world);
+
             var sg = new GameObject("Shop");
             sg.AddComponent<Shop>();
             var pg = new GameObject("Player");
@@ -96,7 +92,7 @@ namespace Ozero
             menu.pc = pc;
             weather.Apply(false);
             if (St.ph == "fish") finale.EnterFish(true);
-            MenuUI.Open(true);                      // главное меню при запуске
+            MenuUI.Open(true);
         }
 
         static void Box(string name, Vector3 pos, Vector3 size, Color c, Shader sh, Texture2D tex = null)
@@ -111,7 +107,6 @@ namespace Ozero
             go.GetComponent<Renderer>().sharedMaterial = m;
         }
 
-        // процедурная текстура травы: цветные пятна, «былинки», мелкий шум
         static Texture2D MakeTexture()
         {
             const int S = 256;
@@ -148,30 +143,17 @@ namespace Ozero
                     float macro = Fbm(u * 3.5f + 2.1f, v * 3.5f + 0.7f);
                     float mid = Fbm(u * 11f + 5.3f, v * 11f + 1.9f);
                     float fine = Fbm(u * 48f, v * 48f);
-                    float blade = SmoothN(u * 90f + v * 12f, v * 18f);
 
-                    float light = Mathf.Clamp01(.35f + macro * .45f + mid * .25f);
-                    float g = .42f + light * .38f + fine * .08f;
-                    float r = .22f + light * .22f + blade * .06f;
-                    float b = .18f + light * .12f + mid * .05f;
+                    float light = Mathf.Clamp01(.55f + macro * .25f + mid * .15f);
+                    float shade = .78f + light * .28f + fine * .06f;
+                    float r = shade * (.92f + mid * .04f);
+                    float g = shade * (.96f + fine * .03f);
+                    float b = shade * (.78f + macro * .04f);
 
-                    if (fine < .18f && mid < .35f)
+                    if (fine < .16f && mid < .32f)
                     {
-                        r = Mathf.Lerp(r, .38f, .55f);
-                        g = Mathf.Lerp(g, .30f, .55f);
-                        b = Mathf.Lerp(b, .18f, .55f);
+                        r *= .82f; g *= .80f; b *= .78f;
                     }
-                    if (macro > .72f)
-                    {
-                        r = Mathf.Min(1f, r + .08f);
-                        g = Mathf.Min(1f, g + .06f);
-                    }
-
-                    float edge = Mathf.Min(Mathf.Min(u, 1f - u), Mathf.Min(v, 1f - v));
-                    float seam = Mathf.SmoothStep(0f, .04f, edge);
-                    r = Mathf.Lerp(.35f, r, .85f + .15f * seam);
-                    g = Mathf.Lerp(.55f, g, .85f + .15f * seam);
-                    b = Mathf.Lerp(.28f, b, .85f + .15f * seam);
 
                     px[y * S + x] = new Color32(
                         (byte)Mathf.Clamp(Mathf.RoundToInt(r * 255f), 0, 255),
