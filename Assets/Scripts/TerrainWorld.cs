@@ -33,7 +33,7 @@ namespace Ozero
                     total += tg[k];
                     pos[k] = new Vector3(x, 0f, z);
                     nor[k] = Vector3.up;
-                    uv[k] = new Vector2(i / 6f, j / 6f);
+                    uv[k] = new Vector2(i / 4.5f, j / 4.5f);
                     Colorize(k);
                 }
 
@@ -63,15 +63,31 @@ namespace Ozero
             mr.receiveShadows = false;
         }
 
-        // цвет вершины: трава сверху, земля внизу (слои дорисовывает шейдер)
+        // цвет вершины: сочная трава сверху, тёплый грунт внизу (деталь даёт текстура + шейдер)
         void Colorize(int k)
         {
-            float d = -hs[k], r, g, b;
-            float h2 = Mathf.Abs((Mathf.Sin(k * 12.9898f) * 43758.5453f) % 1f);
-            Color grass = new Color(.46f + .08f * h2, .70f + .08f * h2, .42f + .06f * h2, 1f);
-            Color dirt = new Color(.68f, .52f, .38f, 1f);
-            // Переход на кромке ямы не должен выглядеть как отдельная полоса текстуры.
-            float dirtBlend = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.0f, 1.35f, d));  // wider soft edge grass→dirt
+            float d = -hs[k];
+            int i = k / V, j = k % V;
+            // пространственный шум — пятна на лужайке, не «шахматка» по индексу
+            float n1 = Mathf.Abs(Mathf.Sin(i * 0.37f + j * 0.51f + 1.7f));
+            float n2 = Mathf.Abs(Mathf.Sin(i * 0.11f + j * 0.19f + 4.2f));
+            float n3 = Mathf.Abs(Mathf.Sin(i * 1.3f + j * 1.7f));
+            float mottled = n1 * .45f + n2 * .35f + n3 * .2f;
+
+            // чуть более насыщенная зелень, с салатовыми и тёмно-зелёными островками
+            Color grass = new Color(
+                .28f + .14f * mottled,
+                .52f + .22f * mottled,
+                .24f + .10f * mottled,
+                1f);
+            // тёплый суглинок с вариацией
+            Color dirt = new Color(
+                .62f + .10f * n2,
+                .44f + .08f * n1,
+                .28f + .06f * n3,
+                1f);
+            // мягкий переход у кромки ямы
+            float dirtBlend = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, 1.35f, d));
             col[k] = Color.Lerp(grass, dirt, dirtBlend);
         }
 
