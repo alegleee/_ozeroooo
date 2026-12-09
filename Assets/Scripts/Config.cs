@@ -11,16 +11,15 @@ namespace Ozero
         public int since;
     }
 
-    // Константы мира и таблицы (перенесены из браузерной версии)
     public static class Cfg
     {
-        public const int N = 360, OF = 180, V = N + 1;       // сетка карты высот
-        public const float CX = 0f, CZ = 72f;               // центр ямы
-        public const float CR = 90f, RB = 40f, CD = 60f;    // верхний радиус, радиус дна, глубина
-        public const float SL = 6f;                         // метров на один уровень глубины
-        public const float DayLen = 907f;                   // длина игрового дня, секунд
-        public const float POOL = -.6f;                     // уровень воды в озере
-        public const int MID = 4;                           // с какой лопаты открывается техника
+        public const int N = 360, OF = 180, V = N + 1;
+        public const float CX = 0f, CZ = 72f;
+        public const float CR = 90f, RB = 40f, CD = 60f;
+        public const float SL = 6f;
+        public const float DayLen = 907f;
+        public const float POOL = -.6f;
+        public const int MID = 4;
 
         public struct Shovel { public string n; public float A, R; public int c; }
         public struct Bag { public string n; public float cap; public int c; }
@@ -90,9 +89,12 @@ namespace Ozero
             new DecDef{id="fire",n="Камин",p=25,d="тёплый огонь"},
             new DecDef{id="rug",n="Ковёр",p=10,d="круглый ковёр"},
             new DecDef{id="wall",n="Обои",p=10,d="можно менять цвет"},
+            new DecDef{id="pillow",n="Подушка для домика",p=8,d="мягкая подушка у домика"},
+            new DecDef{id="bowl",n="Миски для питомцев",p=8,d="миски у каждого домика"},
+            new DecDef{id="flag",n="Флажки у домиков",p=10,d="маленькие флажки"},
+            new DecDef{id="petgar",n="Гирлянда у домиков",p=12,d="огоньки над домиками"},
         };
 
-        // ---- рыбалка ----
         public struct Rod { public string n; public int c; }
         public static readonly Rod[] RODS =
         {
@@ -105,7 +107,6 @@ namespace Ozero
             new Bt{n="Без наживки",c=0}, new Bt{n="Червь",c=25}, new Bt{n="Опарыш",c=60},
             new Bt{n="Живец",c=150}, new Bt{n="Блесна-воблер",c=400}, new Bt{n="Золотая муха",c=1500},
         };
-        // b: нужная наживка, r: нужная удочка, p: цена (центы), d: сложность, w: редкость, a..z: размер (см), g: алмазы
         public struct Fish { public string n; public int b, r, p; public float d, w; public int a, z, g, col; }
         public static readonly Fish[] FISH =
         {
@@ -125,35 +126,32 @@ namespace Ozero
         };
         public static readonly string[] FQT = { "fcatch", "frare", "fsell" };
 
-        public const int FoodCost = 60, DrinkCost = 25;      // центы
+        public const int FoodCost = 60, DrinkCost = 25;
         public const int PumpCost = 40000;
 
-        // деньги хранятся в центах
         public static string Fm(float cents)
         {
             return "$" + (cents / 100f).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);
         }
 
-        // масштаб интерфейса под разрешение экрана
         public static float Ui { get { return Mathf.Max(1f, Screen.height / 800f); } }
     }
 
-    // Текущее состояние игры
     public static class St
     {
         public static float money, bag, bagVal, dug, xp, hun = 100f, thi = 100f, tm, sleep;
-        public static float mb, mbv, earn, sold, depthNow;      // бункер техники, заработано, сдано
+        public static float mb, mbv, earn, sold, depthNow;
         public static int sh, bg, pw, spd, prc, en, lk, day = 1;
-        public static int mc = -1, gm;                           // техника (-1 нет), алмазы
-        public static int wall;                                  // цвет обоев
-        public static int rod = -1, bs, fn;                      // удочка (-1 нет), выбранная наживка, рыбы в садке
-        public static float fv;                                  // стоимость рыбы в садке (центы)
-        public static int[] bt = new int[6], fc = new int[13], fz = new int[13];   // наживка, поймано, рекорды (см)
-        public static HashSet<string> own = new HashSet<string>(); // купленный декор
+        public static int mc = -1, gm;
+        public static int wall;
+        public static int rod = -1, bs, fn;
+        public static float fv;
+        public static int[] bt = new int[6], fc = new int[13], fz = new int[13];
+        public static HashSet<string> own = new HashSet<string>();
         public static PetS[] pets = NewPets();
         public static bool mu, cheat, con, menu;
-        public static int wx;                                    // погода: 0 ясно, 1 дождь, 2 туман                       // техника открыта, читы, консоль
-        public static string ph = "dig";                // dig / ready / fill ...
+        public static int wx;
+        public static string ph = "dig";
         public static bool shop, slept;
         public static string toast = "";
         public static float toastT;
@@ -173,11 +171,11 @@ namespace Ozero
 
         public static void Say(string t, float d = 2.5f) { toast = t; toastT = d; }
 
-        public static float McCap { get { return mc >= 0 ? Cfg.MC[mc].a * 45f : 0f; } }                 // вместимость бункера техники
+        public static float McCap { get { return mc >= 0 ? Cfg.MC[mc].a * 45f : 0f; } }
         public static bool Tired { get { return hun <= 0f || thi <= 0f; } }
-        public static float Pm { get { return (1f + .2f * prc) * (Pet("cat").own ? 1.05f : 1f) * (wx == 1 ? 1.1f : 1f); } }                                   // множитель цены земли
-        public static float Ws { get { return 5f * (1f + .15f * spd) * (Tired ? .5f : 1f) * (wx == 1 ? .88f : 1f); } }      // скорость ходьбы
-        public static int UpC(int level) { return Mathf.RoundToInt(15f * Mathf.Pow(1.7f, level)); } // цена навыка в опыте
+        public static float Pm { get { return (1f + .2f * prc) * (Pet("cat").own ? 1.05f : 1f) * (wx == 1 ? 1.1f : 1f); } }
+        public static float Ws { get { return 5f * (1f + .15f * spd) * (Tired ? .5f : 1f) * (wx == 1 ? .88f : 1f); } }
+        public static int UpC(int level) { return Mathf.RoundToInt(15f * Mathf.Pow(1.7f, level)); }
 
         static PetS[] NewPets()
         {
@@ -202,6 +200,18 @@ namespace Ozero
         {
             float h = (6f + 24f * tm) % 24f;
             return ((int)h).ToString("00") + ":" + ((int)((h % 1f) * 60f)).ToString("00");
+        }
+
+        public static int SeasonIndex() { return ((day - 1) / 7) % 4; }
+        public static string SeasonName()
+        {
+            switch (SeasonIndex())
+            {
+                case 0: return "Весна";
+                case 1: return "Лето";
+                case 2: return "Осень";
+                default: return "Зима";
+            }
         }
     }
 }
