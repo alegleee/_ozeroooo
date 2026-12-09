@@ -111,29 +111,29 @@ namespace Ozero
             }
             int m = Mathf.Min(5, 2 + n / 10);
             for (int i = 0; i < m; i++)
-                Spawn(Take(), p + new Vector3(Random.Range(-.3f, .3f), .2f, Random.Range(-.3f, .3f)),
-                    new Vector3(Random.Range(-1f, 1f), 2f + Random.value * 2f, Random.Range(-1f, 1f)),
-                    .04f + Random.value * .08f, cls, 1);
+                Spawn(Take(), p + new Vector3(Random.Range(-.3f, .3f), .3f, Random.Range(-.3f, .3f)),
+                    new Vector3(Random.Range(-2f, 2f), 3f, Random.Range(-2f, 2f)), .07f + Random.value * .06f, cls, 1);
         }
 
-        public void Dust(Vector3 p, float amount)
+        // пыль при приземлении
+        public void Puff(Vector3 pos, float strength)
         {
             if (mats == null) return;
-            int n = Mathf.Clamp(Mathf.RoundToInt(amount * 4f), 3, 14);
+            int n = Mathf.RoundToInt(6f + strength * 12f);
             for (int i = 0; i < n; i++)
             {
-                float a = Random.value * 6.283f, rad = Random.value * .4f;
-                Spawn(Take(), p + new Vector3(Mathf.Cos(a) * rad, .05f, Mathf.Sin(a) * rad),
-                    new Vector3(Mathf.Cos(a) * .8f, 1.2f + Random.value * 1.5f, Mathf.Sin(a) * .8f),
-                    .03f + Random.value * .05f, 1, 0);
+                float a = Random.value * 6.283f, sp = 1.5f + Random.value * 2.5f;
+                Spawn(Take(), pos + Vector3.up * .1f, new Vector3(Mathf.Cos(a) * sp, 1.5f + Random.value * 1.5f, Mathf.Sin(a) * sp),
+                    .04f + Random.value * .05f, Random.value < .5f ? 0 : 2, 0);
             }
         }
 
-        public void Aim(Vector3 pt, float radius)
+        // кольцо на земле: сколько захватит лопата
+        public void Ring(Vector3 pt, float radius)
         {
-            if (ring == null) return;
-            ring.enabled = true;
+            if (ring == null || world == null) return;
             ringStamp = Time.time;
+            ring.enabled = true;
             float rr = radius * (1f + Mathf.Sin(Time.time * 5f) * .03f);
             int n = ring.positionCount;
             for (int i = 0; i < n; i++)
@@ -198,13 +198,14 @@ namespace Ozero
         {
             baseRot = transform.rotation;
             ph = Random.value * 6.283f;
-            amp = .4f + Random.value * .6f;
+            amp = .9f + Random.value * .8f;
         }
 
         void Update()
         {
             float t = Time.time;
-            transform.rotation = baseRot * Quaternion.Euler(Mathf.Sin(t * 1.1f + ph) * amp, 0f, Mathf.Sin(t * .9f + ph * 1.3f) * amp * .6f);
+            float w = Mathf.Sin(t * .8f + ph) * .6f + Mathf.Sin(t * 2.1f + ph * 1.7f) * .25f;
+            transform.rotation = baseRot * Quaternion.Euler(w * amp * 1.6f, 0f, w * amp * 1.1f);
         }
     }
 }
