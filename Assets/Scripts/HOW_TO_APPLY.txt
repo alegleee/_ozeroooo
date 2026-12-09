@@ -1,0 +1,6 @@
+1) git fetch && git pull origin polish/visual-pass
+2) If PlayerController is PLACEHOLDER:
+   git checkout 5e26cdd7de8d1f3d072cc34ec861679b0520212b -- Assets/Scripts/PlayerController.cs
+3) Find Sfx.Play("step") and change to:
+   if (stepT <= 0f) { stepT = .5f / (St.Ws / 5f); Sfx.Play("step"); if (GrassField.I != null) GrassField.I.Trample(transform.position); }
+4) Copy remaining from artifacts if needed: TerrainWorld, Bootstrap, Config, Decor, Pets, Gems
