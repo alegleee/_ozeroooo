@@ -29,7 +29,6 @@ Shader "Ozero/Terrain"
                 float4 _MainTex_ST;
             CBUFFER_END
 
-            // фонари (заполняет Decor.cs): земля сама не получает дополнительные источники URP
             float _OzLampN;
             float4 _OzLampPos[12];
             float4 _OzLampCol[12];
@@ -48,8 +47,8 @@ Shader "Ozero/Terrain"
                 float3 normalWS   : TEXCOORD0;
                 float2 uv         : TEXCOORD1;
                 float4 color      : COLOR;
-                float  depthM     : TEXCOORD2;   // глубина под уровнем земли, м
-                float  flatness   : TEXCOORD3;   // 1 = ровная площадка, 0 = крутой склон
+                float  depthM     : TEXCOORD2;
+                float  flatness   : TEXCOORD3;
                 float  fogF       : TEXCOORD4;
                 float3 posWS      : TEXCOORD5;
             };
@@ -73,13 +72,15 @@ Shader "Ozero/Terrain"
             half4 frag(Varyings IN) : SV_Target
             {
                 float3 t1 = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, IN.uv).rgb;
+                // texture nearly neutral; in the pit desaturate so dirt stays brown
+                float dirtAmt = smoothstep(0.02, 0.55, IN.depthM);
+                float texLum = dot(t1, float3(0.299, 0.587, 0.114));
+                t1 = lerp(t1, float3(texLum, texLum, texLum), dirtAmt * 0.85);
                 float3 alb = SRGBToLinear(IN.color.rgb) * t1;
 
-                // слои земли: линии и оттенки только на склонах, на плоском дне их нет
-                // Мягкий переход от травы к грунту возле кромки ямы: без резкой полосы.
                 if (IN.depthM > 0.02)
                 {
-                    float grassBlend = smoothstep(0.02, 0.62, IN.depthM);
+                    float grassBlend = smoothstep(0.02, 0.55, IN.depthM);
                     float dp = IN.depthM + 0.37;
                     float ly = floor(dp);
                     float f = frac(dp);
