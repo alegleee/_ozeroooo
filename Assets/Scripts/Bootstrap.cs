@@ -66,7 +66,7 @@ namespace Ozero
             Quests.Refill();
 
             var lit = Shader.Find("Universal Render Pipeline/Lit");
-            var green = new Color(.78f, .82f, .68f);
+            var green = new Color(.48f, .60f, .36f);
             Box("GrassN", new Vector3(0, -.05f, Cfg.OF + 190f), new Vector3(1000, .1f, 380), green, lit, gtex);
             Box("GrassS", new Vector3(0, -.05f, -Cfg.OF - 190f), new Vector3(1000, .1f, 380), green, lit, gtex);
             Box("GrassE", new Vector3(Cfg.OF + 190f, -.05f, 0), new Vector3(380, .1f, 2f * Cfg.OF), green, lit, gtex);
