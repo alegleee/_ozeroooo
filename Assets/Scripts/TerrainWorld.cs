@@ -4,11 +4,10 @@ using static Ozero.Cfg;
 
 namespace Ozero
 {
-    // Карта высот 240x240: яма, копание, меш. Копание считается так же, как в браузерной версии.
     public class TerrainWorld : MonoBehaviour
     {
-        public float[] hs, tg;          // hs: текущая высота (0 или ниже), tg: максимальная глубина в точке
-        public float total;             // сколько всего земли надо выкопать
+        public float[] hs, tg;
+        public float total;
         Vector3[] pos, nor;
         Color[] col;
         Vector2[] uv;
@@ -63,35 +62,29 @@ namespace Ozero
             mr.receiveShadows = false;
         }
 
-        // цвет вершины: сочная трава сверху, тёплый грунт внизу (деталь даёт текстура + шейдер)
         void Colorize(int k)
         {
             float d = -hs[k];
             int i = k / V, j = k % V;
-            // пространственный шум — пятна на лужайке, не «шахматка» по индексу
             float n1 = Mathf.Abs(Mathf.Sin(i * 0.37f + j * 0.51f + 1.7f));
             float n2 = Mathf.Abs(Mathf.Sin(i * 0.11f + j * 0.19f + 4.2f));
             float n3 = Mathf.Abs(Mathf.Sin(i * 1.3f + j * 1.7f));
             float mottled = n1 * .45f + n2 * .35f + n3 * .2f;
 
-            // чуть более насыщенная зелень, с салатовыми и тёмно-зелёными островками
             Color grass = new Color(
-                .28f + .14f * mottled,
-                .52f + .22f * mottled,
-                .24f + .10f * mottled,
+                .40f + .08f * mottled,
+                .52f + .10f * mottled,
+                .32f + .06f * mottled,
                 1f);
-            // тёплый суглинок с вариацией
             Color dirt = new Color(
-                .62f + .10f * n2,
-                .44f + .08f * n1,
-                .28f + .06f * n3,
+                .66f + .06f * n2,
+                .48f + .05f * n1,
+                .32f + .04f * n3,
                 1f);
-            // мягкий переход у кромки ямы
-            float dirtBlend = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, 1.35f, d));
+            float dirtBlend = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.02f, 0.55f, d));
             col[k] = Color.Lerp(grass, dirt, dirtBlend);
         }
 
-        // высота земли в точке (билинейно)
         public float HAt(float x, float z)
         {
             float fx = Mathf.Min(N - .001f, Mathf.Max(0f, x + OF));
@@ -101,9 +94,8 @@ namespace Ozero
             return hs[k] * (1 - u) * (1 - v) + hs[k + V] * u * (1 - v) + hs[k + 1] * (1 - u) * v + hs[k + V + 1] * u * v;
         }
 
-        // ---- копание "вширь": срезаем площадку на одном уровне ----
-        public const float WideK = 1.7f;     // во сколько раз шире зона копания (объём за взмах тот же)
-        const float Amp = .08f;              // бугристость дна, м
+        public const float WideK = 1.7f;
+        const float Amp = .08f;
         readonly int[] bk = new int[2048];
         readonly float[] bw = new float[2048], bn = new float[2048];
         int bc;
@@ -133,7 +125,6 @@ namespace Ozero
             return sum;
         }
 
-        // ядро: срезает площадку радиуса Re, снимая не больше vol (с учётом твёрдости) и lim; возвращает добытое
         float Cut(float cx, float cz, float Re, float vol, float lim, float floorLim, out float val)
         {
             val = 0f;
@@ -159,7 +150,7 @@ namespace Ozero
                 }
             if (bc == 0) return 0f;
 
-            float hard = 1f + .5f * Mathf.Floor(-(sumH / bc) / SL);                 // чем глубже, тем тяжелее
+            float hard = 1f + .5f * Mathf.Floor(-(sumH / bc) / SL);
             float budget = Mathf.Min(lim, vol / hard);
 
             float lo = floorLimit - Amp - .01f, hi = hiL + Amp + .01f, L;
@@ -196,7 +187,6 @@ namespace Ozero
             return got;
         }
 
-        // копание лопатой
         public float DigAt(float cx, float cz, float A, float Rr)
         {
             float val;
@@ -205,7 +195,6 @@ namespace Ozero
             return got;
         }
 
-        // копание техникой: в бункер, глубина не ограничена
         public float DigMachine(float cx, float cz, float vol)
         {
             float val;
@@ -214,7 +203,6 @@ namespace Ozero
             return got;
         }
 
-        // сколько земли ещё осталось выкопать в точке и вокруг неё
         public float Rem(float x, float z)
         {
             int i = Mathf.Clamp(Mathf.RoundToInt(x + OF), 0, N), j = Mathf.Clamp(Mathf.RoundToInt(z + OF), 0, N);
@@ -236,7 +224,6 @@ namespace Ozero
             return found;
         }
 
-        // команда end: сразу выкопать всю яму
         public void FinishPit()
         {
             for (int k = 0; k < hs.Length; k++) { hs[k] = -tg[k]; pos[k].y = hs[k]; Colorize(k); }
@@ -245,7 +232,6 @@ namespace Ozero
             St.bag = St.bagVal = St.mb = St.mbv = 0f;
         }
 
-        // загрузка сохранённой карты высот
         public void LoadHeights(float[] a)
         {
             for (int k = 0; k < hs.Length && k < a.Length; k++)
@@ -257,7 +243,6 @@ namespace Ozero
             RebuildAll();
         }
 
-        // новая игра: ровная земля
         public void ResetHeights()
         {
             for (int k = 0; k < hs.Length; k++) { hs[k] = 0f; pos[k].y = 0f; Colorize(k); }
