@@ -45,44 +45,48 @@ namespace Ozero
             var tg = new GameObject("Terrain");
             var world = tg.AddComponent<TerrainWorld>();
             world.Build(mat);
+            var gems = new GameObject("Gems").AddComponent<Gems>();
+            gems.Init(world);
+            var mach = new GameObject("Machines").AddComponent<Machines>();
+            mach.Init(world);
+            var pets = new GameObject("Pets").AddComponent<Pets>();
+            pets.Init(world, cam);
+            var decor = new GameObject("Decor").AddComponent<Decor>();
+            decor.Init();
+            var fishing = new GameObject("Fishing").AddComponent<Fishing>();
+            fishing.Init(world, cam);
+            var finale = new GameObject("Finale").AddComponent<Finale>();
+            finale.Init(world, cam);
+            var sfx = new GameObject("Sfx").AddComponent<Sfx>();
+            var weather = new GameObject("Weather").AddComponent<Weather>();
+            weather.Init(cam);
+            var menu = new GameObject("Menu").AddComponent<MenuUI>();
+            menu.cam = cam;
+            var con = new GameObject("Console").AddComponent<ConsoleUI>();
+            con.world = world;
+            SaveSys.world = world;
+            SaveSys.gems = gems;
+            SaveSys.Load();
+            Quests.Refill();
 
-            // большой пол за пределами карты (тот же шейдер/текстура)
+            // трава вокруг карты (кольцом, чтобы не закрыть яму)
             var lit = Shader.Find("Universal Render Pipeline/Lit");
-            var green = new Color(.46f, .7f, .42f);
-            Box("GroundFar", new Vector3(0, -.02f, 0), new Vector3(600, .04f, 600), green, lit, gtex);
+            var green = new Color(.85f, .95f, .78f);  // почти белый tint — цвет даёт текстура
+            Box("GrassN", new Vector3(0, -.05f, Cfg.OF + 190f), new Vector3(1000, .1f, 380), green, lit, gtex);
+            Box("GrassS", new Vector3(0, -.05f, -Cfg.OF - 190f), new Vector3(1000, .1f, 380), green, lit, gtex);
+            Box("GrassE", new Vector3(Cfg.OF + 190f, -.05f, 0), new Vector3(380, .1f, 2f * Cfg.OF), green, lit, gtex);
+            Box("GrassW", new Vector3(-Cfg.OF - 190f, -.05f, 0), new Vector3(380, .1f, 2f * Cfg.OF), green, lit, gtex);
 
-            // мир, декор, рыбалка, питомцы и т.д.
-            var root = new GameObject("GameRoot");
-            var wd = root.AddComponent<World>();
+            // постройки, деревья, горы, ограда, арка и коллизии
+            var wg = new GameObject("World");
+            var wd = wg.AddComponent<World>();
             World.TW = world;
             wd.Build();
 
-            var decor = root.AddComponent<Decor>();
-            decor.world = world;
-            decor.Build();
-
-            var fish = root.AddComponent<Fishing>();
-            fish.world = world;
-
-            var gems = root.AddComponent<Gems>();
-            gems.world = world;
-
-            var machines = root.AddComponent<Machines>();
-            machines.world = world;
-
-            var pets = root.AddComponent<Pets>();
-            pets.Init(world, cam);
-
-            var weather = root.AddComponent<Weather>();
-            var finale = root.AddComponent<Finale>();
-            var menu = root.AddComponent<MenuUI>();
-            root.AddComponent<ConsoleUI>();
-            root.AddComponent<Shop>();
-            root.AddComponent<Sfx>();
-            root.AddComponent<Fx>().world = world;
-
+            // игрок и сервисы
+            var sg = new GameObject("Shop");
+            sg.AddComponent<Shop>();
             var pg = new GameObject("Player");
-            pg.transform.position = new Vector3(0, 1.6f, -22f);
             var pc = pg.AddComponent<PlayerController>();
             pc.world = world;
             pc.cam = cam;
@@ -112,7 +116,6 @@ namespace Ozero
         {
             const int S = 256;
             var px = new Color32[S * S];
-            // несколько октав value-noise без тяжёлых аллокаций
             float N2(float x, float y)
             {
                 float n = Mathf.Sin(x * 127.1f + y * 311.7f) * 43758.5453f;
@@ -142,36 +145,28 @@ namespace Ozero
                 for (int x = 0; x < S; x++)
                 {
                     float u = x / (float)S, v = y / (float)S;
-                    // крупные полянки
                     float macro = Fbm(u * 3.5f + 2.1f, v * 3.5f + 0.7f);
-                    // средняя пятнистость
                     float mid = Fbm(u * 11f + 5.3f, v * 11f + 1.9f);
-                    // мелкая «зернистость» травинок
                     float fine = Fbm(u * 48f, v * 48f);
-                    // вытянутый шум — намёк на направление травинок
                     float blade = SmoothN(u * 90f + v * 12f, v * 18f);
 
-                    // базовый сочный зелёный + чуть жёлтого на светлых местах
                     float light = Mathf.Clamp01(.35f + macro * .45f + mid * .25f);
                     float g = .42f + light * .38f + fine * .08f;
                     float r = .22f + light * .22f + blade * .06f;
                     float b = .18f + light * .12f + mid * .05f;
 
-                    // редкие тёмные комочки земли
                     if (fine < .18f && mid < .35f)
                     {
                         r = Mathf.Lerp(r, .38f, .55f);
                         g = Mathf.Lerp(g, .30f, .55f);
                         b = Mathf.Lerp(b, .18f, .55f);
                     }
-                    // чуть более жёлто-салатовые «солнечные» пятна
                     if (macro > .72f)
                     {
                         r = Mathf.Min(1f, r + .08f);
                         g = Mathf.Min(1f, g + .06f);
                     }
 
-                    // лёгкая виньетка по тайлу, чтобы швы repeat были мягче
                     float edge = Mathf.Min(Mathf.Min(u, 1f - u), Mathf.Min(v, 1f - v));
                     float seam = Mathf.SmoothStep(0f, .04f, edge);
                     r = Mathf.Lerp(.35f, r, .85f + .15f * seam);
