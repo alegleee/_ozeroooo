@@ -13,7 +13,6 @@ namespace Ozero
             St.Reset();
             Quests.Reset();
 
-            // камера
             var cam = Camera.main;
             if (cam == null)
             {
@@ -24,7 +23,6 @@ namespace Ozero
             }
             cam.nearClipPlane = .1f; cam.farClipPlane = 1500f; cam.fieldOfView = Settings.Fov;
 
-            // свет (солнце управляется днём и ночью)
             var light = Object.FindFirstObjectByType<Light>();
             if (light == null)
             {
@@ -36,7 +34,6 @@ namespace Ozero
             var dn = new GameObject("DayNight").AddComponent<DayNight>();
             dn.sun = light;
 
-            // земля с ямой
             var shader = Resources.Load<Shader>("OzeroTerrain");
             if (shader == null) shader = Shader.Find("Ozero/Terrain");
             var mat = new Material(shader);
@@ -51,6 +48,8 @@ namespace Ozero
             mach.Init(world);
             var pets = new GameObject("Pets").AddComponent<Pets>();
             pets.Init(world, cam);
+            var grass = new GameObject("GrassField").AddComponent<GrassField>();
+            grass.Init(world);
             var decor = new GameObject("Decor").AddComponent<Decor>();
             decor.Init();
             var fishing = new GameObject("Fishing").AddComponent<Fishing>();
@@ -69,7 +68,6 @@ namespace Ozero
             SaveSys.Load();
             Quests.Refill();
 
-            // трава вокруг карты (кольцом, чтобы не закрыть яму)
             var lit = Shader.Find("Universal Render Pipeline/Lit");
             var green = new Color(.46f, .7f, .42f);
             Box("GrassN", new Vector3(0, -.05f, Cfg.OF + 190f), new Vector3(1000, .1f, 380), green, lit, gtex);
@@ -77,13 +75,11 @@ namespace Ozero
             Box("GrassE", new Vector3(Cfg.OF + 190f, -.05f, 0), new Vector3(380, .1f, 2f * Cfg.OF), green, lit, gtex);
             Box("GrassW", new Vector3(-Cfg.OF - 190f, -.05f, 0), new Vector3(380, .1f, 2f * Cfg.OF), green, lit, gtex);
 
-            // постройки, деревья, горы, ограда, арка и коллизии
             var wg = new GameObject("World");
             var wd = wg.AddComponent<World>();
             World.TW = world;
             wd.Build();
 
-            // игрок и сервисы
             var sg = new GameObject("Shop");
             sg.AddComponent<Shop>();
             var pg = new GameObject("Player");
@@ -96,7 +92,7 @@ namespace Ozero
             menu.pc = pc;
             weather.Apply(false);
             if (St.ph == "fish") finale.EnterFish(true);
-            MenuUI.Open(true);                      // главное меню при запуске
+            MenuUI.Open(true);
         }
 
         static void Box(string name, Vector3 pos, Vector3 size, Color c, Shader sh, Texture2D tex = null)
@@ -111,7 +107,6 @@ namespace Ozero
             go.GetComponent<Renderer>().sharedMaterial = m;
         }
 
-        // небольшая процедурная текстура земли/травы
         static Texture2D MakeTexture()
         {
             const int S = 128;
