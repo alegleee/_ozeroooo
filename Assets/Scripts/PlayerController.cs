@@ -4,6 +4,7 @@ using static Ozero.Cfg;
 
 namespace Ozero
 {
+    // Игрок от первого лица: ходьба, прыжок, копание, приёмка, магазин, сон, интерфейс
     public class PlayerController : MonoBehaviour
     {
         public TerrainWorld world;
@@ -261,6 +262,17 @@ namespace Ozero
             hand.localRotation = Quaternion.Euler(sx + handLag.x, handLag.y, -12f);
             hand.localPosition = handBase + new Vector3(Mathf.Sin(bobPh) * .012f * bobAmp, -Mathf.Abs(Mathf.Sin(bobPh)) * .02f * bobAmp - dip * .6f - push * .06f, push * .1f);
             hand.gameObject.SetActive(St.ph != "fish" && St.ph != "cut" && !Third);
+            if (shovelVar != null)
+            {
+                int want = Mathf.Clamp(St.sh, 0, shovelVar.Length - 1), pick = -1;
+                for (int k = want; k >= 0 && pick < 0; k--) if (shovelVar[k] != null) pick = k;
+                for (int k = want + 1; k < shovelVar.Length && pick < 0; k++) if (shovelVar[k] != null) pick = k;
+                if (pick != shovelShown)
+                {
+                    for (int k = 0; k < shovelVar.Length; k++) if (shovelVar[k] != null) shovelVar[k].SetActive(k == pick);
+                    shovelShown = pick;
+                }
+            }
             CameraFx(dt);
             AnimAvatar(dt);
             HandPos = transform.position + Vector3.up * 1.3f + transform.forward * .6f;
@@ -377,7 +389,7 @@ namespace Ozero
         {
             at = Vector3.zero;
             Ray ray = cam.ViewportPointToRay(new Vector3(.5f, .5f, 0f));
-            float best = 40f; bool ok = false;
+            bool ok = false;
             for (float t = .5f; t < 12f; t += .25f)
             {
                 Vector3 q = ray.GetPoint(t);
@@ -389,18 +401,33 @@ namespace Ozero
 
         bool TryDig()
         {
-            Vector3 at;
-            if (!Aim(out at)) return false;
-            float got = world.Dig(at.x, at.z, SH[St.sh].R, SH[St.sh].D);
-            if (got <= 0f) return false;
-            float room = St.Cap - St.bag;
-            float take = Mathf.Min(got, room);
-            St.bag += take; St.bagVal += take; St.dug += take;
-            Quests.Add("dig", take);
-            if (Fx.I != null) Fx.I.Puff(at, .4f + take * .15f);
-            Sfx.Play("dig");
-            if (Gems.I != null) Gems.I.TrySpawn(at);
-            return true;
+            Vector3 pt;
+            if (!Aim(out pt)) return false;
+            return DigPoint(pt);
+        }
+
+        bool DigPoint(Vector3 pt)
+        {
+            var sv = SH[St.sh];
+            float cap = BG[St.bg].cap;
+            if (St.bag >= cap - .02f) { St.Say("Рюкзак полон: отнесите землю к ящику (E)"); return false; }
+            float A = Mathf.Min(St.sh + 1, Mathf.Max(.3f, cap * .35f / (1.57f * sv.R * sv.R)));
+            float got = world.DigAt(pt.x, pt.z, A, sv.R);
+            if (got > .001f)
+            {
+                Sfx.Play("dig");
+                if (Fx.I != null) Fx.I.Burst(pt, got, sv.R, -pt.y);
+                float room = cap - St.bag;
+                float take = Mathf.Min(got, room);
+                St.bag += take;
+                St.bagVal += take;
+                St.dug += take;
+                Quests.Add("dig", take);
+                if (Gems.I != null) Gems.I.Check(pt);
+            }
+            if (got < .001f && -world.HAt(pt.x, pt.z) >= (St.sh + 1) * SL - .05f)
+                St.Say("Эта лопата копает до уровня " + (St.sh + 1));
+            return got > .001f;
         }
 
         void OnGUI()
@@ -413,8 +440,9 @@ namespace Ozero
             }
             if (St.menu || St.shop || St.con) return;
             float w = Screen.width;
-            GUI.Label(new Rect(12, 10, 400, 24), "$" + moneyShown.ToString("0") + "  ·  земля " + bagShown.ToString("0.0") + "/" + St.Cap.ToString("0"), gs);
-            GUI.Label(new Rect(12, 34, 400, 20), "Лопата " + (St.sh + 1) + "  ·  XP " + St.xp.ToString("0"), gsSmall);
+            float cap = BG[St.bg].cap;
+            GUI.Label(new Rect(12, 10, 420, 24), "$" + moneyShown.ToString("0") + "  ·  земля " + bagShown.ToString("0.0") + "/" + cap.ToString("0"), gs);
+            GUI.Label(new Rect(12, 34, 420, 20), "Лопата " + (St.sh + 1) + "  ·  XP " + St.xp.ToString("0"), gsSmall);
             if (St.toastT > 0f && !string.IsNullOrEmpty(St.toast))
                 GUI.Label(new Rect(w * .5f - 220, Screen.height - 80, 440, 30), St.toast, gsCenter);
         }
