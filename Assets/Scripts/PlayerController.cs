@@ -4,7 +4,6 @@ using static Ozero.Cfg;
 
 namespace Ozero
 {
-    // Игрок от первого лица: ходьба, прыжок, копание, приёмка, магазин, сон, интерфейс
     public class PlayerController : MonoBehaviour
     {
         public TerrainWorld world;
@@ -417,16 +416,9 @@ namespace Ozero
             {
                 Sfx.Play("dig");
                 if (Fx.I != null) Fx.I.Burst(pt, got, sv.R, -pt.y);
-                float room = cap - St.bag;
-                float take = Mathf.Min(got, room);
-                St.bag += take;
-                St.bagVal += take;
-                St.dug += take;
-                Quests.Add("dig", take);
-                if (Gems.I != null) Gems.I.Check(pt);
             }
             if (got < .001f && -world.HAt(pt.x, pt.z) >= (St.sh + 1) * SL - .05f)
-                St.Say("Эта лопата копает до уровня " + (St.sh + 1));
+                St.Say("Эта лопата копает до уровня " + (St.sh + 1) + " (" + ((St.sh + 1) * SL).ToString("0") + " м). Нужна лучше");
             return got > .001f;
         }
 
