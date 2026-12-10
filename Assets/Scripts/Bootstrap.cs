@@ -47,6 +47,8 @@ namespace Ozero
             mach.Init(world);
             var pets = new GameObject("Pets").AddComponent<Pets>();
             pets.Init(world, cam);
+            var grass = new GameObject("GrassField").AddComponent<GrassField>();
+            grass.Init(world);
             var decor = new GameObject("Decor").AddComponent<Decor>();
             decor.Init();
             var fishing = new GameObject("Fishing").AddComponent<Fishing>();
@@ -54,19 +56,10 @@ namespace Ozero
             var finale = new GameObject("Finale").AddComponent<Finale>();
             finale.Init(world, cam);
             var sfx = new GameObject("Sfx").AddComponent<Sfx>();
-            var weather = new GameObject("Weather").AddComponent<Weather>();
-            weather.Init(cam);
-            var menu = new GameObject("Menu").AddComponent<MenuUI>();
-            menu.cam = cam;
-            var con = new GameObject("Console").AddComponent<ConsoleUI>();
-            con.world = world;
-            SaveSys.world = world;
-            SaveSys.gems = gems;
-            SaveSys.Load();
-            Quests.Refill();
+            sfx.Init();
 
             var lit = Shader.Find("Universal Render Pipeline/Lit");
-            var green = new Color(.48f, .60f, .36f);
+            Color green = new Color(.35f, .55f, .25f);
             Box("GrassN", new Vector3(0, -.05f, Cfg.OF + 190f), new Vector3(1000, .1f, 380), green, lit, gtex);
             Box("GrassS", new Vector3(0, -.05f, -Cfg.OF - 190f), new Vector3(1000, .1f, 380), green, lit, gtex);
             Box("GrassE", new Vector3(Cfg.OF + 190f, -.05f, 0), new Vector3(380, .1f, 2f * Cfg.OF), green, lit, gtex);
@@ -77,19 +70,23 @@ namespace Ozero
             World.TW = world;
             wd.Build();
 
-            var grass = new GameObject("GrassField").AddComponent<GrassField>();
-            grass.Init(world);
+            var weather = new GameObject("Weather").AddComponent<Weather>();
+            weather.Init(cam);
 
-            var sg = new GameObject("Shop");
-            sg.AddComponent<Shop>();
             var pg = new GameObject("Player");
+            pg.transform.position = new Vector3(0f, 1.6f, Cfg.CZ - Cfg.CR - 3f);
             var pc = pg.AddComponent<PlayerController>();
             pc.world = world;
             pc.cam = cam;
             wd.player = pg.transform;
             gems.player = pg.transform;
             finale.pc = pc; finale.player = pg.transform;
+
+            var menu = new GameObject("MenuUI").AddComponent<MenuUI>();
             menu.pc = pc;
+            var shop = new GameObject("Shop").AddComponent<Shop>();
+            var con = new GameObject("ConsoleUI").AddComponent<ConsoleUI>();
+
             weather.Apply(false);
             if (St.ph == "fish") finale.EnterFish(true);
             MenuUI.Open(true);
@@ -109,66 +106,36 @@ namespace Ozero
 
         static Texture2D MakeTexture()
         {
-            const int S = 256;
+            const int S = 128;
             var px = new Color32[S * S];
-            float N2(float x, float y)
+            var rnd = new System.Random(7);
+            float[] v = new float[S * S];
+            for (int i = 0; i < v.Length; i++) v[i] = .82f;
+            for (int b = 0; b < 70; b++)
             {
-                float n = Mathf.Sin(x * 127.1f + y * 311.7f) * 43758.5453f;
-                return n - Mathf.Floor(n);
-            }
-            float SmoothN(float x, float y)
-            {
-                int x0 = Mathf.FloorToInt(x), y0 = Mathf.FloorToInt(y);
-                float fx = x - x0, fy = y - y0;
-                fx = fx * fx * (3f - 2f * fx);
-                fy = fy * fy * (3f - 2f * fy);
-                float a = N2(x0, y0), b = N2(x0 + 1, y0), c = N2(x0, y0 + 1), d = N2(x0 + 1, y0 + 1);
-                return Mathf.Lerp(Mathf.Lerp(a, b, fx), Mathf.Lerp(c, d, fx), fy);
-            }
-            float Fbm(float x, float y)
-            {
-                float v = 0f, a = .5f;
-                for (int o = 0; o < 4; o++)
-                {
-                    v += SmoothN(x, y) * a;
-                    x *= 2.03f; y *= 2.03f; a *= .5f;
-                }
-                return v;
-            }
-
-            for (int y = 0; y < S; y++)
-                for (int x = 0; x < S; x++)
-                {
-                    float u = x / (float)S, v = y / (float)S;
-                    float macro = Fbm(u * 3.5f + 2.1f, v * 3.5f + 0.7f);
-                    float mid = Fbm(u * 11f + 5.3f, v * 11f + 1.9f);
-                    float fine = Fbm(u * 48f, v * 48f);
-
-                    float light = Mathf.Clamp01(.55f + macro * .25f + mid * .15f);
-                    float shade = .78f + light * .28f + fine * .06f;
-                    float r = shade * (.92f + mid * .04f);
-                    float g = shade * (.96f + fine * .03f);
-                    float b = shade * (.78f + macro * .04f);
-
-                    if (fine < .16f && mid < .32f)
+                float cx = (float)rnd.NextDouble() * S, cy = (float)rnd.NextDouble() * S;
+                float rr = 4f + (float)rnd.NextDouble() * 12f, val = .55f + (float)rnd.NextDouble() * .4f;
+                for (int y = -(int)rr; y <= (int)rr; y++)
+                    for (int x = -(int)rr; x <= (int)rr; x++)
                     {
-                        r *= .82f; g *= .80f; b *= .78f;
+                        float d = Mathf.Sqrt(x * x + y * y) / rr;
+                        if (d > 1f) continue;
+                        int ix = ((int)cx + x + S) % S, iy = ((int)cy + y + S) % S;
+                        float a = (1f - d) * .5f;
+                        v[iy * S + ix] = Mathf.Lerp(v[iy * S + ix], val, a);
                     }
-
-                    px[y * S + x] = new Color32(
-                        (byte)Mathf.Clamp(Mathf.RoundToInt(r * 255f), 0, 255),
-                        (byte)Mathf.Clamp(Mathf.RoundToInt(g * 255f), 0, 255),
-                        (byte)Mathf.Clamp(Mathf.RoundToInt(b * 255f), 0, 255),
-                        255);
-                }
-
+            }
+            for (int i = 0; i < v.Length; i++)
+            {
+                byte g = (byte)Mathf.Clamp(v[i] * 255f, 0, 255);
+                px[i] = new Color32(g, g, g, 255);
+            }
             var t = new Texture2D(S, S, TextureFormat.RGBA32, true);
-            t.name = "GrassProc";
             t.SetPixels32(px);
             t.wrapMode = TextureWrapMode.Repeat;
             t.filterMode = FilterMode.Bilinear;
-            t.anisoLevel = 8;
-            t.Apply(true, true);
+            t.anisoLevel = 4;
+            t.Apply(true);
             return t;
         }
     }
