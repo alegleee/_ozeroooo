@@ -388,14 +388,13 @@ namespace Ozero
 
         void YardLine(float x0, float z0, float x1, float z1)
         {
-            if (!Models.Has("fence")) return;
-            float dx = x1 - x0, dz = z1 - z0, len = Mathf.Sqrt(dx * dx + dz * dz);
-            int n = Mathf.Max(2, Mathf.RoundToInt(len / 2f));
-            for (int i = 0; i <= n; i++)
+            float len = Mathf.Sqrt((x1 - x0) * (x1 - x0) + (z1 - z0) * (z1 - z0));
+            int n = Mathf.Max(1, Mathf.RoundToInt(len / 3f));
+            float yaw = Mathf.Atan2(-(z1 - z0), x1 - x0) * Mathf.Rad2Deg;
+            for (int i = 0; i < n; i++)
             {
-                float t = i / (float)n;
-                float x = x0 + dx * t, z = z0 + dz * t;
-                Models.TryFit("fence", root, 1.2f);
+                float t = (i + .5f) / n;
+                Models.Place("fence", root, new Vector3(Mathf.Lerp(x0, x1, t), 0f, Mathf.Lerp(z0, z1, t)), Quaternion.Euler(0, yaw, 0), 1.2f);
             }
         }
 
@@ -456,6 +455,15 @@ namespace Ozero
             WallRect(6.8f, 11.2f, -28.6f, -25.4f);
         }
 
+        static void Ring(float x, float z, float r, Color c)
+        {
+            for (int i = 0; i < 16; i++)
+            {
+                float a0 = i / 16f * 6.283f, a1 = (i + 1) / 16f * 6.283f;
+                Debug.DrawLine(new Vector3(x + Mathf.Cos(a0) * r, .15f, z + Mathf.Sin(a0) * r), new Vector3(x + Mathf.Cos(a1) * r, .15f, z + Mathf.Sin(a1) * r), c, 0f, false);
+            }
+        }
+
         void Update()
         {
             if (door == null) return;
@@ -464,24 +472,9 @@ namespace Ozero
             doorAng = Mathf.MoveTowards(doorAng, target, 120f * Time.deltaTime);
             door.localRotation = Quaternion.Euler(0, doorAng, 0);
             float k = Mathf.Clamp01((St.tm < .5f ? St.tm * 2f : (1f - St.tm) * 2f));
-            if (il1 != null) il1.intensity = 0.4f + 1.2f * (1f - k);
-            if (il2 != null) il2.intensity = 0.4f + 1.2f * (1f - k);
-        }
-
-        public static bool DebugCol;
-        void OnDrawGizmos() { if (DebugCol) DrawCollision(); }
-
-        static void DrawCollision()
-        {
-            Gizmos.color = new Color(1, 0, 0, .3f);
-            foreach (var r in rects)
-            {
-                Vector3 c = new Vector3((r.x + r.y) * .5f, 1f, (r.z + r.w) * .5f);
-                Vector3 s = new Vector3(r.y - r.x, 2f, r.w - r.z);
-                Gizmos.DrawCube(c, s);
-            }
-            foreach (var c in circles)
-                Gizmos.DrawSphere(new Vector3(c.x, 1f, c.y), c.z);
+            float inten = 0.4f + 1.2f * (1f - k);
+            if (il1 != null) il1.intensity = inten;
+            if (il2 != null) il2.intensity = inten;
         }
     }
 }
