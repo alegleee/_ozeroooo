@@ -177,55 +177,67 @@ namespace Ozero
         {
             var dog = new GameObject("House_dog"); dog.transform.SetParent(transform, false);
             dog.transform.position = new Vector3(-13.5f, 0, -34.5f);
-            if (Models.TryFit("dog_house", dog.transform, 2.60f) == null)
+            if (Models.TryFit("dog_house", dog.transform, 2.35f) == null)
             {
-                Part(dog.transform, cube, Mat(0xb5651d), new Vector3(0, .55f, 0), new Vector3(1.8f, 1.1f, 1.8f), Vector3.zero);
-                Part(dog.transform, ConeMesh(4), Mat(0x8a3b2e), new Vector3(0, 1.55f, 0), new Vector3(1.5f, .9f, 1.5f), new Vector3(0, 45f, 0));
-                Part(dog.transform, cube, Dark(0x1c120a), new Vector3(0, .45f, .91f), new Vector3(.7f, .8f, .06f), Vector3.zero);
+                Part(dog.transform, cube, Mat(0xc47a3a), new Vector3(0, .48f, 0), new Vector3(1.55f, .96f, 1.45f), Vector3.zero);
+                Part(dog.transform, ConeMesh(4), Mat(0x8b3a28), new Vector3(0, 1.28f, 0), new Vector3(1.35f, .72f, 1.35f), new Vector3(0, 45f, 0));
+                Part(dog.transform, cube, Dark(0x1a1008), new Vector3(0, .42f, .74f), new Vector3(.55f, .7f, .05f), Vector3.zero);
+                Part(dog.transform, cube, Mat(0xe8c9a0), new Vector3(0, .04f, .95f), new Vector3(.7f, .08f, .4f), Vector3.zero);
             }
             houses["dog"] = dog;
 
             var cat = new GameObject("House_cat"); cat.transform.SetParent(transform, false);
             cat.transform.position = new Vector3(5.3f, 0, -38.3f);
-            if (Models.TryFit("cat_bed", cat.transform, .82f) == null)
+            if (Models.TryFit("cat_bed", cat.transform, .72f) == null)
             {
-                Part(cat.transform, cylM, Mat(0xe8a0b4), new Vector3(0, .15f, 0), new Vector3(1.3f, .15f, 1.3f), Vector3.zero);
-                Part(cat.transform, cylM, Mat(0xf6d1dc), new Vector3(0, .3f, 0), new Vector3(.92f, .04f, .92f), Vector3.zero);
+                Part(cat.transform, cylM, Mat(0xe895ad), new Vector3(0, .12f, 0), new Vector3(1.05f, .12f, 1.05f), Vector3.zero);
+                Part(cat.transform, cylM, Mat(0xf7d4e0), new Vector3(0, .24f, 0), new Vector3(.72f, .035f, .72f), Vector3.zero);
+                Part(cat.transform, sphM, Mat(0x6ec6ff), new Vector3(-.55f, .06f, .2f), new Vector3(.32f, .14f, .14f), Vector3.zero);
             }
             houses["cat"] = cat;
 
-            // хомяк: модель домика статична, крутится только spin_wheel
             var ham = new GameObject("House_ham"); ham.transform.SetParent(transform, false);
             ham.transform.position = new Vector3(5f, 0, -32.3f);
-            var hamModel = Models.TryFit("hamster_wheel", ham.transform, 1.70f);
+            var hamModel = Models.TryFit("hamster_wheel", ham.transform, 1.55f);
             if (hamModel != null) hamModel.localPosition = new Vector3(0f, .02f, 0f);
             else
             {
-                Part(ham.transform, cube, Mat(0x6b4a2f), new Vector3(0, .03f, 0), new Vector3(1.1f, .05f, .5f), Vector3.zero);
-                Part(ham.transform, cube, Mat(0x6b4a2f), new Vector3(-.45f, .3f, 0), new Vector3(.05f, .55f, .05f), Vector3.zero);
-                Part(ham.transform, cube, Mat(0x6b4a2f), new Vector3(.45f, .3f, 0), new Vector3(.05f, .55f, .05f), Vector3.zero);
+                Part(ham.transform, cube, Mat(0x6b4a2f), new Vector3(0, .03f, 0), new Vector3(1.0f, .05f, .45f), Vector3.zero);
+                Part(ham.transform, cube, Mat(0x6b4a2f), new Vector3(-.4f, .28f, 0), new Vector3(.04f, .5f, .04f), Vector3.zero);
+                Part(ham.transform, cube, Mat(0x6b4a2f), new Vector3(.4f, .28f, 0), new Vector3(.04f, .5f, .04f), Vector3.zero);
             }
             wheel = new GameObject("spin_wheel").transform;
             wheel.SetParent(ham.transform, false);
-            wheel.localPosition = new Vector3(0f, .55f, 0f);
-            for (int wi = 0; wi < 8; wi++)
+            wheel.localPosition = new Vector3(0f, .52f, 0f);
+            for (int wi = 0; wi < 10; wi++)
             {
-                float a = wi / 8f * 6.283f;
-                Part(wheel, cube, Mat(0xb8c4cc), new Vector3(Mathf.Cos(a) * .35f, Mathf.Sin(a) * .35f, 0), new Vector3(.55f, .03f, .03f), new Vector3(0, 0, a * Mathf.Rad2Deg));
+                float a = wi / 10f * 6.283f;
+                Part(wheel, cube, Mat(0xc0ccd4), new Vector3(Mathf.Cos(a) * .38f, Mathf.Sin(a) * .38f, 0), new Vector3(.42f, .028f, .028f), new Vector3(0, 0, a * Mathf.Rad2Deg));
             }
             for (int wi = 0; wi < 6; wi++)
             {
                 float a = wi / 6f * 6.283f;
-                Part(wheel, cube, Mat(0x9aa8b0), new Vector3(Mathf.Cos(a) * .22f, Mathf.Sin(a) * .22f, 0), new Vector3(.44f, .02f, .02f), new Vector3(0, 0, a * Mathf.Rad2Deg));
+                Part(wheel, cube, Mat(0x9aa8b0), new Vector3(Mathf.Cos(a) * .2f, Mathf.Sin(a) * .2f, 0), new Vector3(.4f, .018f, .018f), new Vector3(0, 0, a * Mathf.Rad2Deg));
             }
-            Part(wheel, cylM, Mat(0x6b4a2f), Vector3.zero, new Vector3(.06f, .28f, .06f), new Vector3(90f, 0, 0));
+            Part(wheel, cylM, Mat(0x5a3a1c), Vector3.zero, new Vector3(.05f, .26f, .05f), new Vector3(90f, 0, 0));
             houses["ham"] = ham;
 
             var bar = new GameObject("House_bar"); bar.transform.SetParent(transform, false);
             bar.transform.position = new Vector3(-18.5f, 0, -34.5f);
-            if (Models.TryFit("snowleopard_den", bar.transform, 2.20f) == null)
+            if (Models.TryFit("snowleopard_den", bar.transform, 2.0f) == null)
             {
-                Part(bar.transform, sphM, Mat(0xf2f6fb), new Vector3(0, .12f, 0), new Vector3(3.6f, .25f, 3.2f), Vector3.zero);
+                var rnd = new System.Random(11);
+                for (int i = 0; i < 10; i++)
+                {
+                    float a = i / 10f * 6.283f + .25f;
+                    float r = 1.55f + (float)rnd.NextDouble() * .35f;
+                    float s = 0.9f + (float)rnd.NextDouble() * .55f;
+                    Part(bar.transform, sphM, Mat(i % 2 == 0 ? 0x8a8f99 : 0x9aa0aa),
+                        new Vector3(Mathf.Cos(a) * r, s * .32f, Mathf.Sin(a) * r),
+                        new Vector3(s * 1.35f, s * .75f, s * 1.25f), new Vector3(0, i * 36f, 0));
+                }
+                Part(bar.transform, sphM, Mat(0xf2f6fb), new Vector3(0, .1f, 0), new Vector3(2.8f, .2f, 2.5f), Vector3.zero);
+                Part(bar.transform, cube, Dark(0x140c06), new Vector3(0, .5f, 1.55f), new Vector3(1.0f, .85f, .05f), Vector3.zero);
             }
             houses["bar"] = bar;
             foreach (var h in houses.Values) h.SetActive(false);
@@ -425,7 +437,6 @@ namespace Ozero
                         p.g.transform.position = new Vector3(hp.x, .18f + Mathf.Abs(Mathf.Sin(p.a * 14f)) * .05f, hp.y);
                         p.g.transform.rotation = Quaternion.Euler(0, -90f + Mathf.Sin(p.a * 14f) * 4.6f, 0);
                     }
-                    else p.g.transform.localScale = new Vector3(.65f, .6f * (.97f + .03f * Mathf.Sin(p.a * 2f)), .65f);
                     continue;
                 }
 
