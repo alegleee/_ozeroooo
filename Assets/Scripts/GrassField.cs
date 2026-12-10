@@ -3,7 +3,7 @@ using static Ozero.Cfg;
 
 namespace Ozero
 {
-    // 2D low-poly grass: cross-quads, shared Ozero/Grass shader (wind + trample).
+    // 2D low-poly grass: cross-quads + Ozero/Grass shader (wind + trample)
     public class GrassField : MonoBehaviour
     {
         public static GrassField I;
@@ -19,7 +19,6 @@ namespace Ozero
         TerrainWorld world;
         Mesh bladeMesh;
         Material mat;
-        float nextBillboard;
 
         public void Init(TerrainWorld w)
         {
@@ -40,7 +39,7 @@ namespace Ozero
 
             bladeMesh = BuildCrossMesh();
 
-            const int COUNT = 6000;
+            const int COUNT = 5500;
             blades = new Blade[COUNT];
             var rnd = new System.Random(42);
             int placed = 0, attempts = 0;
@@ -95,15 +94,7 @@ namespace Ozero
                 block.SetColor("_TipColor", new Color(.48f * tint, .74f * tint, .28f * tint, 1f));
                 mr.SetPropertyBlock(block);
 
-                blades[placed++] = new Blade
-                {
-                    t = go.transform,
-                    h0 = scaleH,
-                    w0 = scaleW,
-                    x = x,
-                    z = z,
-                    yaw = yaw
-                };
+                blades[placed++] = new Blade { t = go.transform, h0 = scaleH, w0 = scaleW, x = x, z = z, yaw = yaw };
             }
             if (placed < blades.Length)
             {
@@ -151,7 +142,5 @@ namespace Ozero
         {
             Shader.SetGlobalVector("_PlayerPosition", p);
         }
-
-        void LateUpdate() { }
     }
 }
