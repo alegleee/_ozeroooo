@@ -4,6 +4,8 @@ using static Ozero.Cfg;
 
 namespace Ozero
 {
+    // Постройки, деревья, горы, ограда, арка и коллизии.
+    // Координаты записаны как в браузерной версии, по X зеркалятся, чтобы картинка совпадала с ней.
     public class World : MonoBehaviour
     {
         public Transform player;
@@ -384,42 +386,62 @@ namespace Ozero
             fenceObjs.Add(g);
         }
 
-        void YardLine(float x0, float z0, float x1, float z1) { }
+        void YardLine(float x0, float z0, float x1, float z1)
+        {
+            if (!Models.Has("fence")) return;
+            float dx = x1 - x0, dz = z1 - z0, len = Mathf.Sqrt(dx * dx + dz * dz);
+            int n = Mathf.Max(2, Mathf.RoundToInt(len / 2f));
+            for (int i = 0; i <= n; i++)
+            {
+                float t = i / (float)n;
+                float x = x0 + dx * t, z = z0 + dz * t;
+                Models.TryFit("fence", root, 1.2f);
+            }
+        }
 
         void BuildTrees()
         {
-            for (int i = 0; i < 40; i++)
+            for (int i = 0; i < 48; i++)
             {
-                float a = R() * 6.283f, rad = CR + 8f + R() * 40f;
-                float x = CX + Mathf.Cos(a) * rad, z = CZ + Mathf.Sin(a) * rad;
-                if (z > -20f && z < 20f && Mathf.Abs(x) < 15f) continue;
-                float h = 2f + R() * 3f;
-                Cyl(.15f + R() * .1f, h, 0x5a3a1c, x, h * .5f, z);
-                Sph(.8f + R() * .6f, 0x3a7a3a, x, h + .4f, z);
+                float a = R() * 6.283f;
+                float rad = CR + 10f + R() * 45f;
+                float x = CX + Mathf.Cos(a) * rad;
+                float z = CZ + Mathf.Sin(a) * rad;
+                if (z > -22f && z < 22f && Mathf.Abs(x) < 18f) continue;
+                float h = 2.2f + R() * 3.5f;
+                float trunk = .12f + R() * .12f;
+                Cyl(trunk, h, 0x5a3a1c, x, h * .5f, z);
+                float fr = .7f + R() * .7f;
+                Sph(fr, 0x3a7a3a, x, h + fr * .5f, z);
+                if (R() > .55f) Sph(fr * .7f, 0x4a8a4a, x + fr * .3f, h + fr * .2f, z - fr * .2f);
             }
         }
 
         void BuildRocks()
         {
-            for (int i = 0; i < 25; i++)
+            for (int i = 0; i < 28; i++)
             {
-                float a = R() * 6.283f, rad = CR + 3f + R() * 15f;
-                float x = CX + Mathf.Cos(a) * rad, z = CZ + Mathf.Sin(a) * rad;
-                float s = .4f + R() * .8f;
-                Sph(s, 0x7a7a7a, x, s * .4f, z);
+                float a = R() * 6.283f;
+                float rad = CR + 2.5f + R() * 18f;
+                float x = CX + Mathf.Cos(a) * rad;
+                float z = CZ + Mathf.Sin(a) * rad;
+                float s = .35f + R() * .9f;
+                Sph(s, i % 2 == 0 ? 0x7a7a7a : 0x6a6a6a, x, s * .35f, z);
             }
         }
 
         void BuildMountains()
         {
-            for (int i = 0; i < 12; i++)
+            for (int i = 0; i < 14; i++)
             {
-                float a = i / 12f * 6.283f + R() * .2f;
-                float rad = 120f + R() * 40f;
-                float x = Mathf.Cos(a) * rad, z = 40f + Mathf.Sin(a) * rad * .5f;
-                float h = 15f + R() * 25f, r = 12f + R() * 18f;
+                float a = i / 14f * 6.283f + R() * .25f;
+                float rad = 115f + R() * 45f;
+                float x = Mathf.Cos(a) * rad;
+                float z = 35f + Mathf.Sin(a) * rad * .55f;
+                float h = 14f + R() * 28f;
+                float r = 11f + R() * 20f;
                 rockHills.Add(new Vector4(x, z, r, h));
-                Cone(r, h, 5, 0x6a6a6a, x, h * .4f, z);
+                Cone(r, h, 5 + (i % 3), 0x6a6a6a, x, h * .38f, z);
             }
         }
 
