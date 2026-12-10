@@ -390,12 +390,14 @@ namespace Ozero
         {
             float len = Mathf.Sqrt((x1 - x0) * (x1 - x0) + (z1 - z0) * (z1 - z0));
             int n = Mathf.Max(1, Mathf.RoundToInt(len / 3f));
+            float seg = len / n;
             float yaw = Mathf.Atan2(-(z1 - z0), x1 - x0) * Mathf.Rad2Deg;
             for (int i = 0; i < n; i++)
             {
                 float t = (i + .5f) / n;
-                Models.Place("fence", root, new Vector3(Mathf.Lerp(x0, x1, t), 0f, Mathf.Lerp(z0, z1, t)), Quaternion.Euler(0, yaw, 0), 1.2f);
+                Models.Place("fence", root, new Vector3(Mathf.Lerp(x0, x1, t), 0f, Mathf.Lerp(z0, z1, t)), yaw, 1.3f, seg * 1.02f);
             }
+            rects.Add(new Vector4(Mathf.Min(x0, x1) - .15f, Mathf.Max(x0, x1) + .15f, Mathf.Min(z0, z1) - .15f, Mathf.Max(z0, z1) + .15f));
         }
 
         void BuildTrees()
