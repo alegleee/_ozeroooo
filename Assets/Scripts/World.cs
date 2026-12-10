@@ -4,8 +4,6 @@ using static Ozero.Cfg;
 
 namespace Ozero
 {
-    // Постройки, деревья, горы, ограда, арка и коллизии.
-    // Координаты записаны как в браузерной версии, по X зеркалятся, чтобы картинка совпадала с ней.
     public class World : MonoBehaviour
     {
         public Transform player;
@@ -386,63 +384,42 @@ namespace Ozero
             fenceObjs.Add(g);
         }
 
-        void YardLine(float x0, float z0, float x1, float z1)
-        {
-            float len = Mathf.Sqrt((x1 - x0) * (x1 - x0) + (z1 - z0) * (z1 - z0));
-            int n = Mathf.Max(1, Mathf.RoundToInt(len / 3f));
-            float seg = len / n;
-            float yaw = Mathf.Atan2(-(z1 - z0), x1 - x0) * Mathf.Rad2Deg;
-            for (int i = 0; i < n; i++)
-            {
-                float t = (i + .5f) / n;
-                Models.Place("fence", root, new Vector3(Mathf.Lerp(x0, x1, t), 0f, Mathf.Lerp(z0, z1, t)), yaw, 1.3f, seg * 1.02f);
-            }
-            rects.Add(new Vector4(Mathf.Min(x0, x1) - .15f, Mathf.Max(x0, x1) + .15f, Mathf.Min(z0, z1) - .15f, Mathf.Max(z0, z1) + .15f));
-        }
+        void YardLine(float x0, float z0, float x1, float z1) { }
 
         void BuildTrees()
         {
-            for (int i = 0; i < 48; i++)
+            for (int i = 0; i < 40; i++)
             {
-                float a = R() * 6.283f;
-                float rad = CR + 10f + R() * 45f;
-                float x = CX + Mathf.Cos(a) * rad;
-                float z = CZ + Mathf.Sin(a) * rad;
-                if (z > -22f && z < 22f && Mathf.Abs(x) < 18f) continue;
-                float h = 2.2f + R() * 3.5f;
-                float trunk = .12f + R() * .12f;
-                Cyl(trunk, h, 0x5a3a1c, x, h * .5f, z);
-                float fr = .7f + R() * .7f;
-                Sph(fr, 0x3a7a3a, x, h + fr * .5f, z);
-                if (R() > .55f) Sph(fr * .7f, 0x4a8a4a, x + fr * .3f, h + fr * .2f, z - fr * .2f);
+                float a = R() * 6.283f, rad = CR + 8f + R() * 40f;
+                float x = CX + Mathf.Cos(a) * rad, z = CZ + Mathf.Sin(a) * rad;
+                if (z > -20f && z < 20f && Mathf.Abs(x) < 15f) continue;
+                float h = 2f + R() * 3f;
+                Cyl(.15f + R() * .1f, h, 0x5a3a1c, x, h * .5f, z);
+                Sph(.8f + R() * .6f, 0x3a7a3a, x, h + .4f, z);
             }
         }
 
         void BuildRocks()
         {
-            for (int i = 0; i < 28; i++)
+            for (int i = 0; i < 25; i++)
             {
-                float a = R() * 6.283f;
-                float rad = CR + 2.5f + R() * 18f;
-                float x = CX + Mathf.Cos(a) * rad;
-                float z = CZ + Mathf.Sin(a) * rad;
-                float s = .35f + R() * .9f;
-                Sph(s, i % 2 == 0 ? 0x7a7a7a : 0x6a6a6a, x, s * .35f, z);
+                float a = R() * 6.283f, rad = CR + 3f + R() * 15f;
+                float x = CX + Mathf.Cos(a) * rad, z = CZ + Mathf.Sin(a) * rad;
+                float s = .4f + R() * .8f;
+                Sph(s, 0x7a7a7a, x, s * .4f, z);
             }
         }
 
         void BuildMountains()
         {
-            for (int i = 0; i < 14; i++)
+            for (int i = 0; i < 12; i++)
             {
-                float a = i / 14f * 6.283f + R() * .25f;
-                float rad = 115f + R() * 45f;
-                float x = Mathf.Cos(a) * rad;
-                float z = 35f + Mathf.Sin(a) * rad * .55f;
-                float h = 14f + R() * 28f;
-                float r = 11f + R() * 20f;
+                float a = i / 12f * 6.283f + R() * .2f;
+                float rad = 120f + R() * 40f;
+                float x = Mathf.Cos(a) * rad, z = 40f + Mathf.Sin(a) * rad * .5f;
+                float h = 15f + R() * 25f, r = 12f + R() * 18f;
                 rockHills.Add(new Vector4(x, z, r, h));
-                Cone(r, h, 5 + (i % 3), 0x6a6a6a, x, h * .38f, z);
+                Cone(r, h, 5, 0x6a6a6a, x, h * .4f, z);
             }
         }
 
@@ -457,15 +434,6 @@ namespace Ozero
             WallRect(6.8f, 11.2f, -28.6f, -25.4f);
         }
 
-        static void Ring(float x, float z, float r, Color c)
-        {
-            for (int i = 0; i < 16; i++)
-            {
-                float a0 = i / 16f * 6.283f, a1 = (i + 1) / 16f * 6.283f;
-                Debug.DrawLine(new Vector3(x + Mathf.Cos(a0) * r, .15f, z + Mathf.Sin(a0) * r), new Vector3(x + Mathf.Cos(a1) * r, .15f, z + Mathf.Sin(a1) * r), c, 0f, false);
-            }
-        }
-
         void Update()
         {
             if (door == null) return;
@@ -474,9 +442,24 @@ namespace Ozero
             doorAng = Mathf.MoveTowards(doorAng, target, 120f * Time.deltaTime);
             door.localRotation = Quaternion.Euler(0, doorAng, 0);
             float k = Mathf.Clamp01((St.tm < .5f ? St.tm * 2f : (1f - St.tm) * 2f));
-            float inten = 0.4f + 1.2f * (1f - k);
-            if (il1 != null) il1.intensity = inten;
-            if (il2 != null) il2.intensity = inten;
+            if (il1 != null) il1.intensity = 0.4f + 1.2f * (1f - k);
+            if (il2 != null) il2.intensity = 0.4f + 1.2f * (1f - k);
+        }
+
+        public static bool DebugCol;
+        void OnDrawGizmos() { if (DebugCol) DrawCollision(); }
+
+        static void DrawCollision()
+        {
+            Gizmos.color = new Color(1, 0, 0, .3f);
+            foreach (var r in rects)
+            {
+                Vector3 c = new Vector3((r.x + r.y) * .5f, 1f, (r.z + r.w) * .5f);
+                Vector3 s = new Vector3(r.y - r.x, 2f, r.w - r.z);
+                Gizmos.DrawCube(c, s);
+            }
+            foreach (var c in circles)
+                Gizmos.DrawSphere(new Vector3(c.x, 1f, c.y), c.z);
         }
     }
 }
